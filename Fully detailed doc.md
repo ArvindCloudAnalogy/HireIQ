@@ -16,13 +16,13 @@ _AI-Powered Full Stack Web Application_
 
 This document presents a comprehensive proposal for building an AI-Powered HR Recruitment Platform as a full stack web application. The platform is designed to streamline the end-to-end hiring process — from posting job openings to onboarding selected candidates — using modern web technologies and deep artificial intelligence integration.
 
-| Project at a GlanceThe platform combines Next.js 14, PostgreSQL, Prisma ORM, and Claude AI (Anthropic) to deliver an intelligent, automated, and analytics-driven recruitment experience. It is scoped to demonstrate mastery of full stack development while solving a genuine business problem relevant to organizations like Cloud Analogy. |
+| Project at a GlanceThe platform combines Next.js 16, PostgreSQL, Prisma ORM, and Claude AI (Anthropic) to deliver an intelligent, automated, and analytics-driven recruitment experience. It is scoped to demonstrate mastery of full stack development while solving a genuine business problem relevant to organizations like Cloud Analogy. |
 
 | Attribute | Details |
 
 | Project Name | HR Recruitment Platform |
 | Type | Full Stack Web Application (SaaS) |
-| Tech Stack | Next.js 14, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
+| Tech Stack | Next.js 16, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
 | Estimated Duration | 4 to 5 Weeks |
 | Developer | Full Stack Developer (Fresher) — Cloud Analogy |
 | Version | 1.1 — April 2026 (Upgraded) |
@@ -394,4 +394,4 @@ This project reflects not only technical competence but also an understanding of
 | Final DeliverableA fully deployed, publicly accessible demo on Vercel will be delivered at the end of Week 5 along with a GitHub repository and this technical documentation. The platform will be seeded with realistic sample data for Tech Lead evaluation. |
 
 
-_Submitted by: Full Stack Developer (Fresher) — Cloud Analogy | April 2026_
+_Submitted by: Arvind Gautam — Cloud Analogy | April 2026_

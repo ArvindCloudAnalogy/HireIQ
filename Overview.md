@@ -7,12 +7,12 @@ _AI-Powered Full Stack Web Application
 
 # 1\. Executive Summary
 
-An AI-powered HR Recruitment Platform built with Next.js 14, PostgreSQL, Prisma ORM, and Claude AI to streamline the full hiring lifecycle — from job posting to candidate onboarding.
+An AI-powered HR Recruitment Platform built with Next.js 16, PostgreSQL, Prisma ORM, and Claude AI to streamline the full hiring lifecycle — from job posting to candidate onboarding.
 
 | Attribute | Details |
 
 | Type | Full Stack Web Application (SaaS) |
-| Tech Stack | Next.js 14, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
+| Tech Stack | Next.js 16, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
 | Timeline | 4–5 Weeks |
 | Developer | Full Stack Developer (Fresher) — Cloud Analogy |
 | Version | 1.1 — April 2026 |
@@ -63,7 +63,7 @@ Traditional recruitment suffers from manual resume screening, spreadsheet-based 
 
 | Category | Technology | Purpose |
 
-| Frontend | Next.js 14 (App Router) | SSR, file-based routing, React framework |
+| Frontend | Next.js 16 (App Router) | SSR, file-based routing, React framework |
 | Styling | Tailwind CSS | Utility-first rapid UI development |
 | Auth | NextAuth.js | Session management, OAuth, RBAC |
 | Database | PostgreSQL + Prisma ORM | Relational data with type-safe access |
