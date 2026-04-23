@@ -4,11 +4,11 @@
 
 _AI-Powered Full Stack Web Application_
 
-| Prepared By | Full Stack Developer (Fresher)Cloud Analogy |
+| Prepared By | Arvind Gautam- Cloud Analogy |
 | --- | --- |
 | Date & Version | April 2026 | Version 1.1 (Upgraded) |
 | 8+Core Modules | 5 WeeksDevelopment Timeline | 4 RolesUser Personas | AI-FirstClaude AI Integration |
-| --- | --- | --- | --- |
+
 
 # Table of Contents
 
@@ -17,9 +17,9 @@ _AI-Powered Full Stack Web Application_
 This document presents a comprehensive proposal for building an AI-Powered HR Recruitment Platform as a full stack web application. The platform is designed to streamline the end-to-end hiring process — from posting job openings to onboarding selected candidates — using modern web technologies and deep artificial intelligence integration.
 
 | Project at a GlanceThe platform combines Next.js 14, PostgreSQL, Prisma ORM, and Claude AI (Anthropic) to deliver an intelligent, automated, and analytics-driven recruitment experience. It is scoped to demonstrate mastery of full stack development while solving a genuine business problem relevant to organizations like Cloud Analogy. |
-| --- |
+
 | Attribute | Details |
-| --- | --- |
+
 | Project Name | HR Recruitment Platform |
 | Type | Full Stack Web Application (SaaS) |
 | Tech Stack | Next.js 14, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
@@ -38,7 +38,7 @@ Traditional recruitment processes suffer from several inefficiencies that cost o
 *   Candidates receive little to no timely communication about their application status
 
 | SolutionThis platform addresses all of the above by providing a centralized, intelligent, and AI-automated recruitment management system — reducing time-to-hire, improving candidate experience, and empowering data-driven hiring decisions. |
-| --- |
+
 
 # 3\. Project Overview
 
@@ -47,7 +47,7 @@ The HR Recruitment Platform is a multi-role web application that enables compani
 ## 3.1 User Roles
 
 | Role | Description | Key Capabilities |
-| --- | --- | --- |
+
 | Super Admin | Platform administrator | Manage companies, users, system settings, global analytics |
 | HR Manager | Company-level recruiter | Post jobs, manage pipeline, schedule interviews, send emails |
 | Interviewer | Technical or HR interviewer | View assigned interviews, add feedback, update status |
@@ -99,7 +99,7 @@ The HR Recruitment Platform is a multi-role web application that enables compani
 ## 4.6 AI Resume Parsing & Matching
 
 | AI-Powered FeatureClaude AI automatically parses every submitted resume, computes a match score (0–100) against the job description, and highlights matching and missing skills — reducing manual screening time by up to 70%. |
-| --- |
+
 
 *   On application submission, Claude AI automatically parses the uploaded resume
 *   Extracts: name, skills, education, experience, certifications
@@ -132,7 +132,7 @@ The application uses PostgreSQL as the primary database, managed through Prisma 
 ## 5.1 User Model
 
 | Field | Type | Required | Description |
-| --- | --- | --- | --- |
+
 | id | UUID | Yes | Primary key, auto-generated |
 | name | String | Yes | Full name of the user |
 | email | String | Yes | Unique email address |
@@ -143,7 +143,7 @@ The application uses PostgreSQL as the primary database, managed through Prisma 
 ## 5.2 Application Model
 
 | Field | Type | Required | Description |
-| --- | --- | --- | --- |
+
 | id | UUID | Yes | Primary key |
 | candidateId | UUID | Yes | FK to User (Candidate) |
 | jobId | UUID | Yes | FK to Job |
@@ -167,7 +167,7 @@ The application uses PostgreSQL as the primary database, managed through Prisma 
 # 6\. Technology Stack
 
 | Category | Technology | Purpose |
-| --- | --- | --- |
+
 | Frontend | Next.js 14 (App Router) | React framework with SSR and file-based routing |
 | Styling | Tailwind CSS | Utility-first CSS for rapid UI development |
 | Authentication | NextAuth.js | Session management, OAuth, and RBAC |
@@ -183,8 +183,49 @@ The application uses PostgreSQL as the primary database, managed through Prisma 
 
 The project follows Next.js 14 App Router conventions with a clean separation of concerns:
 
-| /hr-recruitment-platform/app/(auth)/login /register/(dashboard)/company /candidate/jobs/[id]/api/auth /jobs /applications /interviews/components/ui /jobs /applications /pipeline /analytics/libprisma.ts auth.ts cloudinary.ts resend.ts claude.ts/prisma/schema.prisma/emails /hooks /types /utils |
-| --- |
+hr-recruitment-platform/
+│
+├── app/
+│   ├── (auth)/
+│   │   ├── login/
+│   │   └── register/
+│   │
+│   ├── (dashboard)/
+│   │   ├── company/
+│   │   ├── candidate/
+│   │   └── jobs/
+│   │       └── [id]/
+│   │
+│   └── api/
+│       ├── auth/
+│       ├── jobs/
+│       ├── applications/
+│       └── interviews/
+│
+├── components/
+│   ├── ui/
+│   ├── jobs/
+│   ├── applications/
+│   ├── pipeline/
+│   └── analytics/
+│
+├── lib/
+│   ├── prisma.ts
+│   ├── auth.ts
+│   ├── cloudinary.ts
+│   ├── resend.ts
+│   └── claude.ts
+│
+├── prisma/
+│   └── schema.prisma
+│
+├── emails/
+│
+├── hooks/
+│
+├── types/
+│
+└── utils/
 
 # 8\. Development Roadmap
 
@@ -203,7 +244,7 @@ The project follows Next.js 14 App Router conventions with a clean separation of
 ## 9.1 Authentication
 
 | Method | Endpoint | Description | Access |
-| --- | --- | --- | --- |
+
 | POST | /api/auth/register | Register new user | Public |
 | POST | /api/auth/login | Login with credentials | Public |
 | GET | /api/auth/session | Get current session | Authenticated |
@@ -211,7 +252,7 @@ The project follows Next.js 14 App Router conventions with a clean separation of
 ## 9.2 Jobs
 
 | Method | Endpoint | Description | Access |
-| --- | --- | --- | --- |
+
 | GET | /api/jobs | List all active jobs | Public |
 | POST | /api/jobs | Create new job posting | HR Manager |
 | GET | /api/jobs/[id] | Get job details | Public |
@@ -221,7 +262,7 @@ The project follows Next.js 14 App Router conventions with a clean separation of
 ## 9.3 Applications
 
 | Method | Endpoint | Description | Access |
-| --- | --- | --- | --- |
+
 | POST | /api/applications | Submit new application | Candidate |
 | GET | /api/applications | List applications | HR Manager |
 | PATCH | /api/applications/[id]/status | Update pipeline status | HR Manager |
@@ -230,14 +271,14 @@ The project follows Next.js 14 App Router conventions with a clean separation of
 # 10\. AI Integration: Claude AI — Full Detail
 
 | Powered by Claude AI (Anthropic)The intelligence layer that transforms this platform from a tracker into a smart hiring assistant |
-| --- |
+
 
 Claude AI (claude-sonnet-4-20250514) is integrated at multiple critical touchpoints throughout the recruitment lifecycle. This section documents every AI-powered feature, the exact prompting strategy, data flow, scoring methodology, error handling, and cost considerations.
 
 ## 10.1 Where AI Is Used — Overview
 
 | AI Feature | Trigger Point | Output |
-| --- | --- | --- |
+
 | Resume Parsing | On application submission | Structured JSON — name, skills, experience, education |
 | Job-Candidate Match Scoring | After resume parse | Match score 0–100 with weighted breakdown |
 | Missing Skills Identification | After match scoring | Highlighted skill gaps per candidate |
@@ -252,19 +293,19 @@ When a candidate submits an application, the resume PDF URL is retrieved from Cl
 ### 10.2.1 Prompt Strategy
 
 | // System Prompt (claude.ts)You are an expert HR data extractor. Parse the resume and return ONLY valid JSON.Do not include any explanation, markdown, or preamble.Return this exact shape:{ "name": "", "email": "", "phone": "", "location": "","skills": [], "education": [], "experience": [],"certifications": [], "projects": [] } |
-| --- |
+
 
 ### 10.2.2 Error Handling & Fallback
 
 | Resilience StrategyIf Claude returns malformed JSON or the API call fails, the system logs the error, stores a fallback empty aiParsedData object, and marks aiScore as null. The HR dashboard displays a 'Parsing Pending' badge instead of a score, and a background retry job re-attempts parsing up to 3 times. This ensures the application is never lost and the hiring flow is never blocked. |
-| --- |
+
 
 ## 10.3 Job-Candidate Match Scoring
 
 After parsing, a second Claude API call compares the structured candidate data against the full job description. The scoring uses weighted criteria to produce a score from 0 to 100:
 
 | Scoring Criterion | Weight | What Claude Evaluates |
-| --- | --- | --- |
+
 | Skill Overlap | 40% | Matching required skills vs candidate's listed skills |
 | Experience Relevance | 30% | Years of experience and domain alignment |
 | Education Match | 20% | Degree level and field of study relevance |
@@ -286,7 +327,7 @@ When an HR Manager schedules an interview, Claude generates a curated set of rol
 Claude is used to draft two types of automated emails that require personalization:
 
 | Email Type | Input to Claude | Output |
-| --- | --- | --- |
+
 | Rejection Email | Candidate name, job title, application stage reached | Empathetic, professional rejection with encouragement |
 | Offer Letter | Candidate name, job title, salary, start date, company details | Full formal offer letter ready for HR review and send |
 | Human-in-the-LoopAll AI-drafted emails require HR Manager review and approval before sending. Claude generates a draft — the human sends it. This ensures accuracy, legal compliance, and maintains a personal touch. |
@@ -297,7 +338,7 @@ Claude is used to draft two types of automated emails that require personalizati
 The following describes the end-to-end AI data flow when a candidate submits an application:
 
 | 1 | Candidate submits application — resume PDF uploaded to Cloudinary, URL stored in DB |
-| --- | --- |
+
 | 2 | Next.js API route triggers claude.ts — PDF URL + system prompt sent to Claude API |
 | 3 | Claude returns structured JSON — parsed and validated (fallback on error) |
 | 4 | Second Claude call computes match score — weighted 40/30/20/10 against job description |
@@ -316,12 +357,12 @@ The following describes the end-to-end AI data flow when a candidate submits an 
 *   Claude API key stored as server-side environment variable, never exposed to client
 
 | AI Security NoteAll Claude API calls are made server-side only (within Next.js API routes). The API key is stored in a Railway/Vercel environment variable and is never included in client-side bundles, browser requests, or version control. |
-| --- |
+
 
 # 12\. Risks & Mitigations
 
 | Risk | Likelihood | Mitigation |
-| --- | --- | --- |
+
 | Claude API returns malformed JSON | Low–Medium | JSON validation + fallback empty object + retry queue |
 | Google Meet link generation requires extra OAuth scope | Medium | Fallback to manual link entry; Meet integration in Week 3 buffer |
 | Kanban drag-drop complexity | Medium | Use dnd-kit library; isolate in a single component |
@@ -331,7 +372,7 @@ The following describes the end-to-end AI data flow when a candidate submits an 
 # 13\. Technical Concepts Demonstrated
 
 | Category | Concepts |
-| --- | --- |
+
 | Frontend | App Router, Server & Client Components, dynamic routing, layouts, Suspense |
 | Backend | API routes, middleware, server actions, route protection, error handling |
 | Database | Relational schema design, foreign keys, Prisma migrations, query optimization |
@@ -351,6 +392,6 @@ The dedicated AI integration layer (Section 10) showcases deep understanding of 
 This project reflects not only technical competence but also an understanding of how software can solve real organizational challenges — which aligns directly with the type of solutions Cloud Analogy delivers for its clients.
 
 | Final DeliverableA fully deployed, publicly accessible demo on Vercel will be delivered at the end of Week 5 along with a GitHub repository and this technical documentation. The platform will be seeded with realistic sample data for Tech Lead evaluation. |
-| --- |
+
 
 _Submitted by: Full Stack Developer (Fresher) — Cloud Analogy | April 2026_

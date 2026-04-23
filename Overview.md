@@ -1,16 +1,16 @@
 **HR Recruitment Platform**
 
-_AI-Powered Full Stack Web Application | Project Proposal_
+_AI-Powered Full Stack Web Application 
 
 | 8+ ModulesCore Features | 5 WeeksDev Timeline | 4 RolesUser Personas | AI-FirstClaude AI |
-| --- | --- | --- | --- |
+
 
 # 1\. Executive Summary
 
 An AI-powered HR Recruitment Platform built with Next.js 14, PostgreSQL, Prisma ORM, and Claude AI to streamline the full hiring lifecycle — from job posting to candidate onboarding.
 
 | Attribute | Details |
-| --- | --- |
+
 | Type | Full Stack Web Application (SaaS) |
 | Tech Stack | Next.js 14, Prisma, PostgreSQL, NextAuth, Claude AI, Resend, Tailwind CSS |
 | Timeline | 4–5 Weeks |
@@ -24,7 +24,7 @@ Traditional recruitment suffers from manual resume screening, spreadsheet-based 
 # 3\. User Roles
 
 | Role | Key Capabilities |
-| --- | --- |
+
 | Super Admin | Manage companies, users, system settings, global analytics |
 | HR Manager | Post jobs, manage pipeline, schedule interviews, send emails |
 | Interviewer | View assigned interviews, submit feedback and ratings |
@@ -62,7 +62,7 @@ Traditional recruitment suffers from manual resume screening, spreadsheet-based 
 # 5\. Technology Stack
 
 | Category | Technology | Purpose |
-| --- | --- | --- |
+
 | Frontend | Next.js 14 (App Router) | SSR, file-based routing, React framework |
 | Styling | Tailwind CSS | Utility-first rapid UI development |
 | Auth | NextAuth.js | Session management, OAuth, RBAC |
@@ -75,7 +75,7 @@ Traditional recruitment suffers from manual resume screening, spreadsheet-based 
 # 6\. Development Roadmap
 
 | Week | Phase | Key Deliverables |
-| --- | --- | --- |
+
 | Week 1 | Setup & Auth | Project init, Prisma schema, NextAuth RBAC, role dashboards |
 | Week 2 | Jobs & Applications | Job CRUD, public listings, apply flow with Cloudinary upload |
 | Week 3 | Pipeline & Interviews | Kanban board, drag-drop, interview scheduling, Meet links |
@@ -87,7 +87,7 @@ _Milestone: Fully deployed Vercel demo + seeded Railway DB delivered to Tech Lea
 # 7\. AI Integration — Claude AI Detail
 
 | AI Feature | Trigger | Output |
-| --- | --- | --- |
+
 | Resume Parsing | On application submission | Structured JSON: name, skills, experience, education |
 | Match Scoring | After resume parse | Score 0–100 with weighted skill/experience/education breakdown |
 | Interview Questions | On interview scheduled | Role-specific question bank for interviewers |
@@ -108,7 +108,7 @@ Resilience: malformed JSON triggers fallback empty object + up to 3 background r
 ## Key Risks & Mitigations
 
 | Risk | Mitigation |
-| --- | --- |
+
 | Claude returns malformed JSON | JSON validation + fallback empty object + retry queue |
 | Kanban drag-drop complexity | Use dnd-kit library; isolated single component |
 | Railway DB free tier limits | Monitor usage; lean seed data; upgrade if needed |
@@ -117,4 +117,4 @@ Resilience: malformed JSON triggers fallback empty object + up to 3 background r
 
 The HR Recruitment Platform is a production-grade full stack project demonstrating AI-powered automation, real-time pipeline management, and analytics — built with an industry-standard tech stack. It reflects both technical depth and real organizational problem-solving aligned with Cloud Analogy's delivery standards.
 
-_Submitted by: Full Stack Developer (Fresher) — Cloud Analogy | April 2026_
+_Submitted by: Arvind Gautam — Cloud Analogy | April 2026_
