@@ -107,8 +107,8 @@ export default async function LandingPage() {
 
       <main>
         <section className="relative isolate px-5 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-20 lg:pt-12">
-          <div className="absolute inset-x-0 top-0 -z-10 h-full min-h-[720px] bg-[radial-gradient(circle_at_20%_10%,rgba(3,174,210,0.24),transparent_32%),radial-gradient(circle_at_82%_18%,rgba(248,222,34,0.22),transparent_26%),linear-gradient(180deg,#e9fbff_0%,#f7fcfd_70%,#ffffff_100%)]" />
-          <div className="mx-auto grid max-w-[1500px] items-center gap-10 xl:grid-cols-[0.82fr_1.18fr] 2xl:grid-cols-[0.9fr_1.1fr]">
+          <div className="absolute inset-x-0 top-0 -z-10 h-full min-h-180 bg-[radial-gradient(circle_at_20%_10%,rgba(3,174,210,0.24),transparent_32%),radial-gradient(circle_at_82%_18%,rgba(248,222,34,0.22),transparent_26%),linear-gradient(180deg,#e9fbff_0%,#f7fcfd_70%,#ffffff_100%)]" />
+          <div className="mx-auto grid max-w-375 items-center gap-10 xl:grid-cols-[0.82fr_1.18fr] 2xl:grid-cols-[0.9fr_1.1fr]">
             <div className="min-w-0 animate-rise-up">
               <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm font-medium text-slate-700 shadow-sm backdrop-blur">
                 <Sparkles className="size-4 text-primary" />
@@ -159,7 +159,7 @@ export default async function LandingPage() {
             </div>
 
             <div className="relative min-w-0 animate-float-in xl:pl-4">
-              <div className="mx-auto w-full max-w-[860px] rounded-[2rem] border border-white bg-white/80 p-3 shadow-2xl shadow-cyan-900/15 backdrop-blur 2xl:max-w-[940px]">
+              <div className="mx-auto w-full max-w-215 rounded-[2rem] border border-white bg-white/80 p-3 shadow-2xl shadow-cyan-900/15 backdrop-blur 2xl:max-w-235">
                 <div className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white">
                   <div className="flex items-center justify-between border-b border-slate-200 bg-slate-950 px-5 py-4 text-white">
                     <div className="flex items-center gap-3">
@@ -249,7 +249,7 @@ export default async function LandingPage() {
                               <p className="text-2xl font-semibold">12</p>
                               <p className="text-xs text-slate-500">interviews booked</p>
                             </div>
-                            <div className="rounded-xl bg-[var(--palette-yellow)]/30 p-3 text-sm text-slate-700">
+                            <div className="rounded-xl bg-(--palette-yellow)/30 p-3 text-sm text-slate-700">
                               4 candidates need feedback today.
                             </div>
                           </div>
@@ -327,7 +327,7 @@ export default async function LandingPage() {
                       <h3 className="text-2xl font-semibold">Candidate summary</h3>
                     </div>
                     <div className="rounded-full bg-white/10 p-3">
-                      <MessageSquareText className="size-5 text-[var(--palette-yellow)]" />
+                      <MessageSquareText className="size-5 text-(--palette-yellow)" />
                     </div>
                   </div>
                   <div className="space-y-4">
@@ -347,7 +347,7 @@ export default async function LandingPage() {
             </div>
 
             <div className="order-1 lg:order-2">
-              <p className="mb-3 inline-flex rounded-full bg-[var(--palette-orange)]/10 px-3 py-1 text-sm font-medium text-[var(--palette-orange)]">
+              <p className="mb-3 inline-flex rounded-full bg-(--palette-orange)/10 px-3 py-1 text-sm font-medium text-(--palette-orange)">
                 Smarter screening
               </p>
               <h2 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
@@ -371,7 +371,7 @@ export default async function LandingPage() {
         <section id="how-it-works" className="scroll-mt-24 bg-white px-5 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
-              <p className="mb-3 inline-flex rounded-full bg-[var(--palette-pink)]/10 px-3 py-1 text-sm font-medium text-[var(--palette-pink)]">
+              <p className="mb-3 inline-flex rounded-full bg-(--palette-pink)/10 px-3 py-1 text-sm font-medium text-(--palette-pink)">
                 Hiring workflow
               </p>
               <h2 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
@@ -455,7 +455,7 @@ export default async function LandingPage() {
                       <Link
                         key={item}
                         href="#"
-                        className="block text-lg font-medium text-white transition hover:text-[var(--palette-yellow)]"
+                        className="block text-lg font-medium text-white transition hover:text-(--palette-yellow)"
                       >
                         {item}
                       </Link>
