@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  HR_MANAGER
+  INTERVIEWER
+  CANDIDATE
+}
+
+enum ApplicationStage {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+enum InterviewMode {
+  ONLINE
+  ONSITE
+  PHONE
+}
+
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String?
+  role         Role          @default(CANDIDATE)
+  avatarUrl    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  jobsPosted   Job[]         @relation("HRJobs")
+  applications Application[] @relation("CandidateApplications")
+  interviews   Interview[]   @relation("InterviewerInterviews")
+  sessions     Session[]
+  accounts     Account[]
+
+  @@map("users")
+}
+
+model Job {
+  id                  String        @id @default(cuid())
+  title               String
+  description         String        @db.Text
+  requirements        String        @db.Text
+  skills              String[]
+  location            String?
+  salaryMin           Int?
+  salaryMax           Int?
+  isRemote            Boolean       @default(false)
+  isActive            Boolean       @default(true)
+  applicationDeadline DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  postedBy            User          @relation("HRJobs", fields: [postedById], references: [id], onDelete: Cascade)
+  postedById          String
+  applications        Application[]
+
+  @@index([postedById])
+  @@map("jobs")
+}
+
+model Application {
+  id           String           @id @default(cuid())
+  resumeUrl    String
+  coverLetter  String?          @db.Text
+  stage        ApplicationStage @default(APPLIED)
+  parsedData   Json?
+  aiScore      Int?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  candidate    User             @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId  String
+  job          Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId        String
+  interviews   Interview[]
+
+  @@unique([candidateId, jobId])
+  @@index([candidateId])
+  @@index([jobId])
+  @@map("applications")
+}
+
+
+
+model Interview {
+  id             String        @id @default(cuid())
+  scheduledAt    DateTime
+  mode           InterviewMode @default(ONLINE)
+  meetingLink    String?
+  notes          String?       @db.Text
+  feedback       String?       @db.Text
+  rating         Int?
+  recommendation Boolean?
+  completedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  application    Application   @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  applicationId  String
+  interviewer    User          @relation("InterviewerInterviews", fields: [interviewerId], references: [id], onDelete: Cascade)
+  interviewerId  String
+
+  @@index([applicationId])
+  @@index([interviewerId])
+  @@map("interviews")
+}
+
+
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}

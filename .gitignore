@@ -62,3 +62,7 @@ prisma/dev.db-journal
 
 # Uploads (if you store locally)
 uploads/
+/generated/prisma
+HR_Recruitment_Platform_Planner.md
+Kanbanfigma.png
+HR_Recruitment_PRD_Arvind_Gautam.docx

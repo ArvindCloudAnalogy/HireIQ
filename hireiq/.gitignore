@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+HR_Recruitment_Platform_Planner.md
+/src/generated/prisma
+
