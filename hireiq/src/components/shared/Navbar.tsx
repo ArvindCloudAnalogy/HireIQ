@@ -187,10 +187,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 									{/* Logout */}
 									<DropdownMenuItem
 										onClick={() => signOut({ callbackUrl: "/" })}
-										className="cursor-pointer px-4 py-2 rounded-lg text-[var(--palette-pink)] transition-all duration-200 ease-in-out
-										 hover:bg-[var(--palette-pink)] 
+										className="cursor-pointer px-4 py-2 rounded-lg text-(--palette-pink) transition-all duration-200 ease-in-out
+										 hover:bg-(--palette-pink)
 										hover:text-black hover:shadow-md focus:outline-none focus:ring-2 
-										focus:ring-[var(--palette-pink)]/40 focus:bg-[var(--palette-yellow)]
+										focus:ring-(--palette-pink)/40 focus:bg-(--palette-yellow)
 										 focus:text-black active:scale-95"
 									>
 										<LogOut className="mr-2 h-4 w-4" />

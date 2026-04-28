@@ -115,7 +115,7 @@ export default function PricingSection() {
 						return (
 							<article
 								key={plan.name}
-								className={`relative flex min-h-[560px] flex-col rounded-xl p-6 shadow-sm ${
+								className={`relative flex min-h-140 flex-col rounded-xl p-6 shadow-sm ${
 									isPopular
 										? "overflow-hidden bg-primary text-white shadow-xl shadow-cyan-500/20"
 										: "bg-slate-100 text-slate-950"
@@ -162,7 +162,7 @@ export default function PricingSection() {
 									asChild
 									className={`mt-8 h-11 rounded-lg ${
 										isPopular
-											? "bg-[var(--palette-yellow)] text-slate-950 hover:bg-[var(--palette-yellow)]/90"
+											? "bg-(--palette-yellow) text-slate-950 hover:bg-(--palette-yellow)/90"
 											: "bg-emerald-500 text-white hover:bg-emerald-600"
 									}`}
 								>
