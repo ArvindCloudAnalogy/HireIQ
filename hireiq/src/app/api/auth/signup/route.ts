@@ -7,7 +7,10 @@ import { prisma } from "@/lib/db";
 const signupSchema = z.object({
 	name: z.string().trim().min(2).max(80),
 	email: z.string().trim().email(),
-	password: z.string().min(8),
+	password: z.string()
+		.min(8)
+		.regex(/[A-Z]/, "Must include uppercase")
+		.regex(/[0-9]/, "Must include number")
 });
 
 export async function POST(request: Request) {
