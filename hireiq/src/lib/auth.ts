@@ -109,6 +109,7 @@ export const authOptions: NextAuthOptions = {
 	adapter,
 	session: {
 		strategy: "jwt",
+		maxAge: 1 * 24 * 60 * 60,// one day in seconds
 	},
 	pages: {
 		signIn: "/login",
