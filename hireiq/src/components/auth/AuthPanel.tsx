@@ -70,6 +70,14 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 		});
 	};
 
+	const formatSignupErrors = (issues: Record<string, string[] | undefined>) => {
+		const messages = Object.values(issues)
+			.flatMap((values) => values ?? [])
+			.filter(Boolean);
+
+		return messages[0] ?? "Unable to create account.";
+	};
+
 	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setError(null);
@@ -87,7 +95,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 				const result = await response.json();
 
 				if (!response.ok) {
-					setError(result?.error ?? "Unable to create account.");
+					setError(result?.issues ? formatSignupErrors(result.issues) : result?.error ?? "Unable to create account.");
 					return;
 				}
 
@@ -95,13 +103,15 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 					email,
 					password,
 					callbackUrl,
+					redirect: false,
 				});
 
-				if (signInResult?.error) {
+				if (!signInResult?.ok) {
 					setError("Account created, but sign in failed. Please sign in manually.");
 					return;
 				}
 
+				router.push(signInResult.url ?? callbackUrl);
 				return;
 			}
 
@@ -109,10 +119,11 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 				email,
 				password,
 				callbackUrl,
+				redirect: false,
 			});
 
-			if (signInResult?.error) {
-				setError("Invalid email or password.");
+			if (!signInResult?.ok) {
+				setError(signInResult?.error === "CredentialsSignin" ? "Invalid email or password." : signInResult?.error ?? "Sign in failed.");
 				return;
 			}
 
@@ -213,9 +224,11 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 							</div>
 						) : null}
 
-						<div className="flex items-center gap-3">
+						<div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
 							<Separator className="bg-gray-200" />
-							<span className="text-xs uppercase tracking-[0.25em] text-slate-500">or</span>
+							<span className="whitespace-nowrap text-xs uppercase tracking-[0.25em] text-slate-500">
+								or
+							</span>
 							<Separator className="bg-gray-200" />
 						</div>
 
@@ -227,7 +240,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 										id="name"
 										value={name}
 										onChange={(event) => setName(event.target.value)}
-										placeholder="Jane Doe"
+										placeholder="Your Name"
 										className="h-11 border border-gray-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
 										autoComplete="name"
 										required
@@ -242,7 +255,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 									type="email"
 									value={email}
 									onChange={(event) => setEmail(event.target.value)}
-									placeholder="you@company.com"
+									placeholder="you@mail.com"
 									className="h-11 border border-gray-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
 									autoComplete="email"
 									required

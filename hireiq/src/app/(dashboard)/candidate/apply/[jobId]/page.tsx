@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 
+import { ResumeUploader } from "@/components/applications/ResumeUploader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -68,26 +68,11 @@ export default function ApplyPage() {
 		}
 	};
 
-	const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (file) {
-			if (file.size > 10 * 1024 * 1024) {
-				toast.error("Resume file must be less than 10MB");
-				return;
-			}
-			if (!["application/pdf", "application/msword"].includes(file.type)) {
-				toast.error("Resume must be a PDF or Word document");
-				return;
-			}
-			setResumeFile(file);
-		}
-	};
-
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
 		if (!resumeFile) {
-			toast.error("Please upload a resume");
+			toast.error("Please upload a resume first");
 			return;
 		}
 
@@ -96,8 +81,8 @@ export default function ApplyPage() {
 		try {
 			const formData = new FormData();
 			formData.append("jobId", jobId);
-			formData.append("resume", resumeFile);
 			formData.append("coverLetter", coverLetter);
+			formData.append("file", resumeFile);
 
 			const response = await fetch("/api/applications", {
 				method: "POST",
@@ -106,11 +91,11 @@ export default function ApplyPage() {
 
 			if (!response.ok) {
 				const error = await response.json();
-				throw new Error(error.message || "Failed to submit application");
+				throw new Error(error.error || error.message || "Failed to submit application");
 			}
 
 			toast.success("Application submitted successfully!");
-			router.push("/candidate/applications");
+			router.push("/candidate");
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to submit application");
 		} finally {
@@ -135,7 +120,7 @@ export default function ApplyPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
 			<div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
 				<Link href="/candidate">
 					<Button variant="outline" size="sm" className="mb-6">
@@ -186,30 +171,7 @@ export default function ApplyPage() {
 							<CardContent>
 								<form onSubmit={handleSubmit} className="space-y-6">
 									{/* Resume Upload */}
-									<div>
-										<Label htmlFor="resume" className="mb-2 block">
-											Resume/CV *
-										</Label>
-										<div className="rounded-lg border-2 border-dashed border-slate-300 p-6">
-											<input
-												type="file"
-												id="resume"
-												accept=".pdf,.doc,.docx"
-												onChange={handleResumeChange}
-												className="hidden"
-											/>
-											<label
-												htmlFor="resume"
-												className="flex cursor-pointer flex-col items-center justify-center"
-											>
-												<Upload className="mb-2 text-slate-400" size={32} />
-												<p className="text-sm font-medium text-slate-900">
-													{resumeFile?.name || "Click to upload or drag and drop"}
-												</p>
-												<p className="text-xs text-slate-500">PDF or Word document up to 10MB</p>
-											</label>
-										</div>
-									</div>
+									<ResumeUploader value={resumeFile} onChange={setResumeFile} />
 
 									{/* Cover Letter */}
 									<div>
@@ -249,11 +211,7 @@ export default function ApplyPage() {
 									</div>
 
 									<div className="flex gap-3">
-										<Button
-											type="submit"
-											disabled={submitting || !resumeFile}
-											className="flex-1"
-										>
+										<Button type="submit" disabled={submitting || !resumeFile} className="flex-1">
 											{submitting ? (
 												<>
 													<Loader2 className="mr-2 animate-spin" size={16} />

@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HireIQ
 
-## Getting Started
+HireIQ is an HR recruitment platform built with Next.js, Prisma, PostgreSQL, NextAuth, and Cloudinary. It supports role-based access for HR managers, interviewers, and candidates, plus job postings, applications, and resume uploads.
 
-First, run the development server:
+## Setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a local environment file:
+
+```bash
+.env.local
+```
+
+Add the required variables:
+
+```bash
+DATABASE_URL=
+NEXTAUTH_SECRET=
+NEXTAUTH_URL=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_ID=
+GITHUB_SECRET=
+```
+
+Run Prisma migrations and generate the client:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Resume Upload Flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Candidates upload a PDF resume from the application page.
+- The client validates file type and enforces a 5MB limit before upload.
+- Files are sent to `/api/upload`, which streams them to Cloudinary.
+- The returned Cloudinary URL is stored in application state and submitted with the application.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Notes
 
-## Learn More
+- NextAuth is configured in `src/lib/auth.ts`.
+- Prisma schema is in `prisma/schema.prisma`.
+- Upload logic is shared through `src/lib/cloudinary.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Git Discipline
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Keep feature work on a branch.
+- Re-run lint and Prisma generation after schema or API changes.
+- Leave `.env.local` untracked.

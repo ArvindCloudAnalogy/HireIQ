@@ -24,8 +24,8 @@ interface Application {
 		id: string;
 		title: string;
 		location: string;
-		postedBy: {
-			name: string;
+		postedBy?: {
+			name?: string;
 		};
 	};
 }
@@ -166,12 +166,12 @@ export default function ApplicationsPage() {
 															{application.job.title}
 														</h3>
 														<p className="text-sm text-slate-600">
-															{application.job.postedBy.name}
+															{application.job.postedBy?.name ?? "Unknown"}
 														</p>
 														<div className="mt-3 flex flex-wrap gap-3">
 															<div className="flex items-center gap-1 text-sm text-slate-600">
 																<MapPin size={16} />
-																{application.job.location}
+																{application.job.location ?? "—"}
 															</div>
 															<div className="flex items-center gap-1 text-sm text-slate-600">
 																<Calendar size={16} />

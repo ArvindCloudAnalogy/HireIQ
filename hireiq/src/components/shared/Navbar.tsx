@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Menu, LogOut, User, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import Image from "next/image";
@@ -28,6 +29,14 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
 	const { data: session } = useSession();
+	const pathname = usePathname();
+	const isDashboardPath =
+		pathname === "/hr" ||
+		pathname.startsWith("/hr/") ||
+		pathname === "/candidate" ||
+		pathname.startsWith("/candidate/") ||
+		pathname === "/interviewer" ||
+		pathname.startsWith("/interviewer/");
 
 	// Determine dashboard link based on role
 	const getDashboardLink = () => {
@@ -94,17 +103,19 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 				</div>
 
 				{/* Desktop Links */}
-				<div className="hidden items-center gap-7 text-sm font-medium text-slate-700 lg:flex">
-					{navLinks.map((link) => (
-						<Link
-							key={link.href}
-							href={link.href}
-							className="transition hover:text-primary"
-						>
-							{link.label}
-						</Link>
-					))}
-				</div>
+				{!isDashboardPath && (
+					<div className="hidden items-center gap-7 text-sm font-medium text-slate-700 lg:flex">
+						{navLinks.map((link) => (
+							<Link
+								key={link.href}
+								href={link.href}
+								className="transition hover:text-primary"
+							>
+								{link.label}
+							</Link>
+						))}
+					</div>
+				)}
 
 				{/* Desktop CTA */}
 				<div className="hidden shrink-0 items-center gap-3 sm:flex">
@@ -213,11 +224,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
 						<SheetContent side="right" className="w-72">
 							<div className="mt-8 flex flex-col gap-6 text-sm">
-								{navLinks.map((link) => (
-									<Link key={link.href} href={link.href}>
-										{link.label}
-									</Link>
-								))}
+								{!isDashboardPath &&
+									navLinks.map((link) => (
+										<Link key={link.href} href={link.href}>
+											{link.label}
+										</Link>
+									))}
 
 								<div className="mt-4 flex flex-col gap-3">
 									{session ? (
