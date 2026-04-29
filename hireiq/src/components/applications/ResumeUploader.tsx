@@ -155,9 +155,11 @@ export function ResumeUploader({ value, onChange, disabled = false }: ResumeUplo
 							</Button>
 						</div>
 
-						<div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-							<iframe title="Resume preview" src={previewUrl} className="h-80 w-full" />
-						</div>
+						{previewUrl && (
+							<div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+								<iframe title="Resume preview" src={previewUrl} className="h-80 w-full" />
+							</div>
+						)}
 					</div>
 				) : (
 					<div className="flex flex-col items-center justify-center gap-3 text-center">
