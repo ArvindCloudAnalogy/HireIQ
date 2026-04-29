@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface ApplicationDetail {
 	id: string;
@@ -65,6 +66,15 @@ export default function ApplicationDetailPage() {
 		fetchApplication();
 	}, [applicationId, session]);
 
+	useHistoryRestore(() => {
+		if (!session) {
+			return;
+		}
+
+		setLoading(true);
+		fetchApplication();
+	}, [applicationId, session?.user?.id]);
+
 	const fetchApplication = async () => {
 		try {
 			const response = await fetch(`/api/applications/${applicationId}`);
@@ -103,7 +113,7 @@ export default function ApplicationDetailPage() {
 	const applicationDate = new Date(application.createdAt).toLocaleDateString();
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
 			<div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
 				<Link href="/candidate/applications">
 					<Button variant="outline" size="sm" className="mb-6">

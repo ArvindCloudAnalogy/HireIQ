@@ -69,7 +69,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
 	// Get user avatar URL
 	const getUserAvatarUrl = () => {
-		return session?.user?.image || session?.user?.avatarUrl || undefined;
+		return session?.user?.avatarUrl || session?.user?.image || undefined;
 	};
 
 	return (

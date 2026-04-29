@@ -8,6 +8,7 @@ import { Calendar, Clock, MapPin, Video, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface Interview {
 	id: string;
@@ -53,6 +54,11 @@ export default function InterviewsPage() {
 			new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime()
 		));
 	}, [interviews]);
+
+	useHistoryRestore(() => {
+		setLoading(true);
+		fetchInterviews();
+	}, [interviews.length]);
 
 	const fetchInterviews = async () => {
 		try {
@@ -108,7 +114,7 @@ export default function InterviewsPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
 			<div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
 				{/* Header */}
 				<div className="mb-8">

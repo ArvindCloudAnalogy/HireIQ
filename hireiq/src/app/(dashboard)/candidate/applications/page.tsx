@@ -15,6 +15,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface Application {
 	id: string;
@@ -65,6 +66,11 @@ export default function ApplicationsPage() {
 		}
 	}, [filter, applications]);
 
+	useHistoryRestore(() => {
+		setLoading(true);
+		fetchApplications();
+	}, [applications.length]);
+
 	const fetchApplications = async () => {
 		try {
 			const response = await fetch("/api/applications");
@@ -98,7 +104,7 @@ export default function ApplicationsPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
 			<div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
 				{/* Header */}
 				<div className="mb-8">

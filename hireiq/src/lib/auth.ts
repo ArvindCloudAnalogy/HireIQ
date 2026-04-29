@@ -17,6 +17,7 @@ type AuthUser = {
 	name: string;
 	role: Role;
 	avatarUrl: string | null;
+	image: string | null;
 };
 
 type TokenUser = {
@@ -176,12 +177,13 @@ export const authOptions: NextAuthOptions = {
 					email: user.email,
 					role: user.role,
 					avatarUrl: user.avatarUrl,
+					image: user.avatarUrl,
 				} satisfies AuthUser;
 			},
 		}),
 	],
 	callbacks: {
-		async jwt({ token, user }) {
+		async jwt({ token, user, trigger, session }) {
 			if (user) {
 				const authUser = user as TokenUser;
 				const dbUser = await prisma.user.findUnique({
@@ -205,6 +207,12 @@ export const authOptions: NextAuthOptions = {
 				token.email = authUser.email ?? dbUser?.email ?? "";
 			}
 
+			if (trigger === "update" && session?.user) {
+				token.avatarUrl = session.user.avatarUrl ?? token.avatarUrl ?? null;
+				token.name = session.user.name ?? token.name;
+				token.email = session.user.email ?? token.email;
+			}
+
 			return token;
 		},
 		async session({ session, token }) {
@@ -212,6 +220,7 @@ export const authOptions: NextAuthOptions = {
 				session.user.id = token.id ?? token.sub ?? "";
 				session.user.role = (token.role ?? "CANDIDATE") as Role;
 				session.user.avatarUrl = token.avatarUrl ?? null;
+				session.user.image = token.avatarUrl ?? null;
 				session.user.name = token.name ?? session.user.name;
 				session.user.email = token.email ?? session.user.email;
 			}

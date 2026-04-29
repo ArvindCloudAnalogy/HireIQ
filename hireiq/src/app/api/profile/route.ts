@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { compare, hash } from "bcryptjs";
+import { z } from "zod";
 
 export async function GET() {
 	const session = await getServerSession(authOptions);
@@ -36,21 +38,54 @@ export async function PUT(request: NextRequest) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const body = await request.json();
+  const body = await request.json();
 
-	const profile = await prisma.user.update({
-		where: {
-			id: session.user.id,
-		},
-		data: {
-			avatarUrl: typeof body.avatarUrl === "string" ? body.avatarUrl : undefined,
-		},
-		select: {
-			name: true,
-			email: true,
-			avatarUrl: true,
-		},
-	});
+  const schema = z.object({
+	  name: z.string().min(1).optional(),
+	  currentPassword: z.string().optional(),
+	  newPassword: z.string().min(8).optional(),
+	  avatarUrl: z.string().url().optional(),
+  });
 
-	return NextResponse.json(profile);
+  const parsed = schema.safeParse(body);
+
+  if (!parsed.success) {
+	  return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  }
+
+  const { name, currentPassword, newPassword, avatarUrl } = parsed.data;
+
+  const user = await prisma.user.findUnique({
+	  where: { id: session.user.id },
+	  select: { password: true },
+  });
+
+  const data: { name?: string; password?: string | null; avatarUrl?: string | null } = {};
+
+  if (typeof name === "string") data.name = name;
+  if (typeof avatarUrl === "string") data.avatarUrl = avatarUrl;
+
+  if (newPassword) {
+	  // If user already has a password (credentials account), require currentPassword
+	  if (user?.password) {
+		  if (!currentPassword) {
+			  return NextResponse.json({ error: "Current password required" }, { status: 400 });
+		  }
+
+		  const ok = await compare(currentPassword, user.password);
+		  if (!ok) {
+			  return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
+		  }
+	  }
+
+	  data.password = await hash(newPassword, 10);
+  }
+
+  const profile = await prisma.user.update({
+	  where: { id: session.user.id },
+	  data,
+	  select: { name: true, email: true, avatarUrl: true },
+  });
+
+  return NextResponse.json(profile);
 }

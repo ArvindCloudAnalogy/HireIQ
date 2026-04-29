@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import RoleGuard from "@/components/shared/RoleGuard";
+import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface Job {
 	id: string;
@@ -58,6 +59,12 @@ export default function CandidateDashboard() {
 		fetchJobs();
 		fetchApplicationStats();
 	}, []);
+
+	useHistoryRestore(() => {
+		setLoading(true);
+		fetchJobs();
+		fetchApplicationStats();
+	}, [jobs.length]);
 
 	useEffect(() => {
 		const filtered = jobs.filter((job) =>

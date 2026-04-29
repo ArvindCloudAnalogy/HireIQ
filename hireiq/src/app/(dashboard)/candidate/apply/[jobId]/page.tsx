@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface JobDetails {
 	id: string;
@@ -46,6 +47,15 @@ export default function ApplyPage() {
 
 		fetchJobDetails();
 	}, [jobId, session]);
+
+	useHistoryRestore(() => {
+		if (!session) {
+			return;
+		}
+
+		setLoading(true);
+		fetchJobDetails();
+	}, [jobId, session?.user?.id]);
 
 	const fetchJobDetails = async () => {
 		try {
