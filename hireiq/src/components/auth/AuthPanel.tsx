@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getProviders, signIn } from "next-auth/react";
@@ -122,11 +121,11 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 	};
 
 	return (
-		<div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[var(--mantl-muted)] to-white px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
+		<div className="relative min-h-screen overflow-hidden bg-linear-to-b from-(--mantl-muted) to-white px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
 			<div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
 				<section className="hidden h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-8 shadow-lg md:flex text-slate-900">
 					<div className="space-y-5">
-						<div className="inline-flex items-center gap-2 rounded-full border border-[var(--mantl-primary)]/20 bg-[var(--mantl-primary)]/10 px-3 py-1 text-xs font-medium text-[var(--mantl-primary)]">
+						<div className="inline-flex items-center gap-2 rounded-full border border-(--mantl-primary)/20 bg-(--mantl-primary)/10 px-3 py-1 text-xs font-medium text-(--mantl-primary)">
 							<Sparkles className="size-3.5" />
 							NextAuth, Prisma, and role-based access
 						</div>
@@ -141,17 +140,17 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 
 					<div className="grid gap-3 sm:grid-cols-3">
 						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<BadgeCheck className="mb-3 size-5 text-[var(--mantl-primary)]" />
+							<BadgeCheck className="mb-3 size-5 text-(--mantl-primary)" />
 							<p className="text-sm font-medium text-slate-900">Credential login</p>
 							<p className="mt-1 text-sm text-slate-600">Secure password sign in with JWT sessions.</p>
 						</div>
 						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<Users className="mb-3 size-5 text-[var(--mantl-primary)]" />
+							<Users className="mb-3 size-5 text-(--mantl-primary)" />
 							<p className="text-sm font-medium text-slate-900">Role routing</p>
 							<p className="mt-1 text-sm text-slate-600">Users land in candidate, HR, or interviewer areas.</p>
 						</div>
 						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<LockKeyhole className="mb-3 size-5 text-[var(--mantl-primary)]" />
+							<LockKeyhole className="mb-3 size-5 text-(--mantl-primary)" />
 							<p className="text-sm font-medium text-slate-900">OAuth ready</p>
 							<p className="mt-1 text-sm text-slate-600">Google and GitHub can join the same auth stack.</p>
 						</div>
@@ -160,7 +159,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 
 				<Card className="overflow-hidden border border-gray-200 bg-white text-slate-900 shadow-lg">
 					<CardHeader className="space-y-2 border-b border-gray-100 bg-white p-8">
-						<div className="flex items-center gap-2 text-[var(--mantl-primary)]">
+						<div className="flex items-center gap-2 text-(--mantl-primary)">
 							<img
 								src="/assets/logo_HireIQ.svg"
 								alt="HireIQ"
@@ -177,25 +176,25 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 					</CardHeader>
 
 					<CardContent className="space-y-6 p-8">
-								{hasOAuthProviders ? (
-									<div className="grid gap-3 sm:grid-cols-2">
-										{availableProviders.google ? (
-							<Button
-								type="button"
-								variant="outline"
-								className="h-11 border border-gray-200 bg-white text-slate-700 hover:bg-gray-50"
-								onClick={() => handleProviderSignIn("google")}
-								disabled={isPending}
-							>
-								<img
-									src="/google-icon-logo-svgrepo-com.svg"
-									alt="Google"
-									className="size-4 shrink-0"
-								/>
-								Continue with Google
+						{hasOAuthProviders ? (
+							<div className="grid gap-3 sm:grid-cols-2">
+								{availableProviders.google ? (
+									<Button
+										type="button"
+										variant="outline"
+										className="h-11 border border-gray-200 bg-white text-slate-700 hover:bg-gray-50"
+										onClick={() => handleProviderSignIn("google")}
+										disabled={isPending}
+									>
+										<img
+											src="/google-icon-logo-svgrepo-com.svg"
+											alt="Google"
+											className="size-4 shrink-0"
+										/>
+										Continue with Google
 									</Button>
-									) : null}
-									{availableProviders.github ? (
+								) : null}
+								{availableProviders.github ? (
 									<Button
 										type="button"
 										variant="outline"
@@ -210,9 +209,9 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 										/>
 										Continue with GitHub
 									</Button>
-									) : null}
-								</div>
 								) : null}
+							</div>
+						) : null}
 
 						<div className="flex items-center gap-3">
 							<Separator className="bg-gray-200" />
@@ -270,7 +269,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 								</div>
 							) : null}
 
-							<Button type="submit" className="h-11 w-full bg-[var(--mantl-primary)] text-[var(--mantl-primary-foreground)] hover:opacity-95" disabled={isPending}>
+							<Button type="submit" className="h-11 w-full bg-(--mantl-primary) text-(--mantl-primary-foreground) hover:opacity-95" disabled={isPending}>
 								{isPending ? "Please wait..." : submitLabel}
 								<ArrowRight className="size-4" />
 							</Button>
@@ -278,7 +277,7 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 
 						<p className="text-sm text-slate-600">
 							{isSignup ? "Already have an account?" : "Need an account?"} {" "}
-							<a href={isSignup ? "/login" : "/signup"} className="font-medium text-[var(--mantl-primary)] hover:opacity-90">
+							<a href={isSignup ? "/login" : "/signup"} className="font-medium text-(--mantl-primary) hover:opacity-90">
 								{isSignup ? "Sign in" : "Create one"}
 							</a>
 						</p>
