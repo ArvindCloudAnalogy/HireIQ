@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, Loader2, FileText, Calendar, MapPin } from "lucide-react";
+import { ArrowLeft, Loader2, FileText, Calendar } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useHistoryRestore } from "@/hooks/useHistoryRestore";
@@ -25,7 +25,7 @@ interface ApplicationDetail {
 		requirements: string;
 		location: string;
 		isRemote: boolean;
-		postedBy: {
+		postedBy?: {
 			name: string;
 		};
 	};
@@ -57,25 +57,7 @@ export default function ApplicationDetailPage() {
 	const [application, setApplication] = useState<ApplicationDetail | null>(null);
 	const [loading, setLoading] = useState(true);
 
-	useEffect(() => {
-		if (!session) {
-			router.push("/login");
-			return;
-		}
-
-		fetchApplication();
-	}, [applicationId, session]);
-
-	useHistoryRestore(() => {
-		if (!session) {
-			return;
-		}
-
-		setLoading(true);
-		fetchApplication();
-	}, [applicationId, session?.user?.id]);
-
-	const fetchApplication = async () => {
+	const fetchApplication = useCallback(async () => {
 		try {
 			const response = await fetch(`/api/applications/${applicationId}`);
 			if (!response.ok) throw new Error("Application not found");
@@ -91,7 +73,27 @@ export default function ApplicationDetailPage() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [applicationId, router]);
+
+	useEffect(() => {
+		if (!session) {
+			router.push("/login");
+			return;
+		}
+
+		void Promise.resolve().then(fetchApplication);
+	}, [fetchApplication, router, session]);
+
+	useHistoryRestore(() => {
+		if (!session) {
+			return;
+		}
+
+		void Promise.resolve().then(() => {
+			setLoading(true);
+			return fetchApplication();
+		});
+	}, [fetchApplication, session?.user?.id]);
 
 	if (loading) {
 		return (
@@ -126,7 +128,7 @@ export default function ApplicationDetailPage() {
 				<div className="mb-8 flex items-start justify-between">
 					<div>
 						<h1 className="text-3xl font-bold text-slate-900">{application.job.title}</h1>
-						<p className="mt-2 text-slate-600">{application.job.postedBy.name}</p>
+						<p className="mt-2 text-slate-600">{application.job.postedBy?.name ?? "Unknown employer"}</p>
 					</div>
 					<Badge className={`${stageInfo.bg} ${stageInfo.text} border-0 text-base`}>
 						{stageInfo.label}

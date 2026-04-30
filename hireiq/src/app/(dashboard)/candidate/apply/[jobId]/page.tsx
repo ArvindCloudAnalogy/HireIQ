@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -39,25 +39,7 @@ export default function ApplyPage() {
 	const [resumeFile, setResumeFile] = useState<File | null>(null);
 	const [coverLetter, setCoverLetter] = useState("");
 
-	useEffect(() => {
-		if (!session) {
-			router.push("/login");
-			return;
-		}
-
-		fetchJobDetails();
-	}, [jobId, session]);
-
-	useHistoryRestore(() => {
-		if (!session) {
-			return;
-		}
-
-		setLoading(true);
-		fetchJobDetails();
-	}, [jobId, session?.user?.id]);
-
-	const fetchJobDetails = async () => {
+	const fetchJobDetails = useCallback(async () => {
 		try {
 			const response = await fetch(`/api/jobs/${jobId}`);
 			if (!response.ok) {
@@ -76,7 +58,27 @@ export default function ApplyPage() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [jobId, router]);
+
+	useEffect(() => {
+		if (!session) {
+			router.push("/login");
+			return;
+		}
+
+		queueMicrotask(() => {
+			void fetchJobDetails();
+		});
+	}, [fetchJobDetails, router, session]);
+
+	useHistoryRestore(() => {
+		if (!session) {
+			return;
+		}
+
+		setLoading(true);
+		fetchJobDetails();
+	}, [fetchJobDetails, session?.user?.id]);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -89,14 +91,35 @@ export default function ApplyPage() {
 		setSubmitting(true);
 
 		try {
-			const formData = new FormData();
-			formData.append("jobId", jobId);
-			formData.append("coverLetter", coverLetter);
-			formData.append("file", resumeFile);
+			const uploadData = new FormData();
+			uploadData.append("file", resumeFile);
+			uploadData.append("purpose", "resume");
+
+			const uploadResponse = await fetch("/api/upload", {
+				method: "POST",
+				body: uploadData,
+			});
+
+			const uploadPayload = await uploadResponse.json();
+
+			if (!uploadResponse.ok) {
+				throw new Error(uploadPayload.error || uploadPayload.message || "Failed to upload resume");
+			}
+
+			if (!uploadPayload.url) {
+				throw new Error("Resume upload did not return a URL");
+			}
 
 			const response = await fetch("/api/applications", {
 				method: "POST",
-				body: formData,
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					jobId,
+					coverLetter,
+					resumeUrl: uploadPayload.url,
+				}),
 			});
 
 			if (!response.ok) {

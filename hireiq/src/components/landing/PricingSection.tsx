@@ -85,7 +85,7 @@ export default function PricingSection() {
 						Simple and transparent pricing
 					</h2>
 					<p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-slate-600">
-						Choose monthly flexibility or save 20% with yearly billing.
+						For recruiters and HR teams. Candidates use HireIQ free to find and apply for jobs.
 					</p>
 				</div>
 

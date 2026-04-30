@@ -1,10 +1,10 @@
 import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
-
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { compare, hash } from "bcryptjs";
 import { z } from "zod";
+
 
 export async function GET() {
 	const session = await getServerSession(authOptions);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,21 +29,15 @@ function validateResumeFile(file: File) {
 export function ResumeUploader({ value, onChange, disabled = false }: ResumeUploaderProps) {
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
-	const [previewUrl, setPreviewUrl] = useState("");
+	const previewUrl = useMemo(() => (value ? URL.createObjectURL(value) : ""), [value]);
 
 	useEffect(() => {
-		if (!value) {
-			setPreviewUrl("");
-			return;
-		}
-
-		const objectUrl = URL.createObjectURL(value);
-		setPreviewUrl(objectUrl);
-
 		return () => {
-			URL.revokeObjectURL(objectUrl);
+			if (previewUrl) {
+				URL.revokeObjectURL(previewUrl);
+			}
 		};
-	}, [value]);
+	}, [previewUrl]);
 
 	const selectFile = (file: File) => {
 		const validationError = validateResumeFile(file);
@@ -135,7 +129,7 @@ export function ResumeUploader({ value, onChange, disabled = false }: ResumeUplo
 								<p className="text-sm font-semibold text-slate-900">Resume selected</p>
 								<p className="truncate text-sm text-slate-600">{value.name}</p>
 								<p className="mt-1 text-xs text-slate-500">
-									{(value.size / 1024 / 1024).toFixed(2)} MB · Uploaded when you submit
+									{(value.size / 1024 / 1024).toFixed(2)} MB - Uploaded when you submit
 								</p>
 							</div>
 							<Button

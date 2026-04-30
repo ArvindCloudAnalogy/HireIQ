@@ -3,20 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
-import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 import { prisma } from "@/lib/db";
 
 const createApplicationSchema = z.object({
 	jobId: z.string().min(1, "A job id is required"),
-	resumeUrl: z.string().url("A valid resume URL is required").optional(),
+	resumeUrl: z.string().url("A valid resume URL is required"),
 	coverLetter: z.string().trim().max(2000).optional().default(""),
 });
-
-const MAX_RESUME_SIZE = 5 * 1024 * 1024;
-
-function isPdfResume(file: File) {
-	return file.type === "application/pdf";
-}
 
 export async function GET() {
 	const session = await getServerSession(authOptions);
@@ -68,8 +61,8 @@ export async function POST(request: NextRequest) {
 	const contentType = request.headers.get("content-type") ?? "";
 	const isMultipart = contentType.includes("multipart/form-data");
 	const formData = isMultipart ? await request.formData() : null;
-	const payload = formData
-		? Object.fromEntries(formData.entries())
+	const payload = isMultipart
+		? Object.fromEntries(formData?.entries() ?? [])
 		: contentType.includes("application/json")
 			? await request.json()
 			: Object.fromEntries((await request.formData()).entries());
@@ -84,33 +77,6 @@ export async function POST(request: NextRequest) {
 	}
 
 	const { jobId, resumeUrl, coverLetter } = parsed.data;
-	const resumeFile = formData?.get("file");
-	let finalResumeUrl = resumeUrl ?? "";
-
-	if (resumeFile instanceof File) {
-		if (resumeFile.size > MAX_RESUME_SIZE) {
-			return NextResponse.json({ error: "Resume file must be 5MB or less" }, { status: 400 });
-		}
-
-		if (!isPdfResume(resumeFile)) {
-			return NextResponse.json({ error: "Only PDF resumes are allowed" }, { status: 400 });
-		}
-
-		const buffer = Buffer.from(await resumeFile.arrayBuffer());
-		const upload = await uploadBufferToCloudinary(buffer, {
-			folder: "hireiq/resumes",
-			resource_type: "raw",
-			use_filename: true,
-			unique_filename: false,
-			overwrite: false,
-		});
-
-		finalResumeUrl = upload.secure_url;
-	}
-
-	if (!finalResumeUrl) {
-		return NextResponse.json({ error: "A resume file is required" }, { status: 400 });
-	}
 
 	const job = await prisma.job.findUnique({
 		where: {
@@ -143,7 +109,7 @@ export async function POST(request: NextRequest) {
 		data: {
 			candidateId: session.user.id,
 			jobId,
-			resumeUrl: finalResumeUrl,
+			resumeUrl,
 			coverLetter: coverLetter || null,
 		},
 		select: {

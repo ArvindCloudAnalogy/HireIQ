@@ -17,10 +17,10 @@ import {
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const navLinks = [
-	{ label: "Features", href: "#features" },
-	{ label: "How It Works", href: "#how-it-works" },
-	{ label: "For Companies", href: "#companies" },
-	{ label: "Pricing", href: "#pricing" },
+	{ label: "Find Jobs", href: "/jobs" },
+	{ label: "Why Choose Us", href: "/why-choose-us" },
+	{ label: "About Us", href: "/about" },
+	{ label: "Careers", href: "/opportunities" },
 ];
 
 interface NavbarProps {
@@ -73,8 +73,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 	};
 
 	return (
-		<nav className="sticky top-0 z-50 w-full border-b border-cyan-100 bg-white/90 shadow-sm shadow-cyan-950/5 backdrop-blur-xl">
-			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5">
+		<nav className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/80 backdrop-blur-lg">
+			<div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
 				<div className="flex min-w-0 items-center gap-3">
 					{session && onMenuClick && (
 						<Button
@@ -88,15 +88,19 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 					)}
 
 					{/* Logo */}
-					<Link href="/" className="flex min-w-0 items-center gap-2">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-							<Image src="/assets/logo_HireIQ.svg" alt="HireIQ Logo" width={22} height={22} />
-						</div>
+					<Link href="/" className="flex min-w-0 items-center gap-2 hover:opacity-80 transition">
+					<Image
+						src="/assets/logo_HireIQ.svg"
+						alt="HireIQ Logo"
+						width={40}
+						height={40}
+						className="shrink-0"
+					/>
 
 						<div className="min-w-0 leading-tight">
-							<h1 className="truncate text-2xl font-bold">HireIQ</h1>
-							<p className="hidden text-[11px] text-muted-foreground sm:block">
-								Recruitment Platform
+							<h1 className="truncate text-xl font-bold text-slate-900">HireIQ</h1>
+							<p className="hidden text-[10px] text-slate-500 sm:block">
+								Recruitment
 							</p>
 						</div>
 					</Link>
@@ -104,12 +108,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
 				{/* Desktop Links */}
 				{!isDashboardPath && (
-					<div className="hidden items-center gap-7 text-sm font-medium text-slate-700 lg:flex">
+					<div className="hidden items-center gap-1 text-sm font-medium text-slate-700 lg:flex">
 						{navLinks.map((link) => (
 							<Link
 								key={link.href}
 								href={link.href}
-								className="transition hover:text-primary"
+								className="px-4 py-2 rounded-lg transition hover:text-cyan-600 hover:bg-slate-50"
 							>
 								{link.label}
 							</Link>

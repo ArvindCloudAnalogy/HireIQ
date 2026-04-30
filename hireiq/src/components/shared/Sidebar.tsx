@@ -54,7 +54,7 @@ export default function Sidebar({ isOpen, onOpenChange }: SidebarProps) {
 			case "CANDIDATE":
 				return [
 					{ icon: <LayoutGrid className="size-5" />, label: "Dashboard", href: "/candidate" },
-					{ icon: <Briefcase className="size-5" />, label: "Jobs", href: "/candidate/jobs" },
+					{ icon: <Briefcase className="size-5" />, label: "Jobs", href: "/jobs" },
 					{
 						icon: <FileText className="size-5" />,
 						label: "Applications",

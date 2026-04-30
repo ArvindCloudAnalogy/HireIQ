@@ -36,6 +36,12 @@ export async function GET(
 					skills: true,
 					location: true,
 					isRemote: true,
+					postedBy: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
 				},
 			},
 			interviews: {

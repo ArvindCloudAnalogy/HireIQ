@@ -1,7 +1,6 @@
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
 import { prisma } from "@/lib/db";
 
 const signupSchema = z.object({
@@ -10,7 +9,9 @@ const signupSchema = z.object({
 	password: z.string()
 		.min(8)
 		.regex(/[A-Z]/, "Must include uppercase")
+		.regex(/[a-z]/, "Must include lowercase")
 		.regex(/[0-9]/, "Must include number")
+		.regex(/[!@#$%^&*()-+]/, "Must include special character")
 });
 
 export async function POST(request: Request) {

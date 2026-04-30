@@ -1,5 +1,7 @@
+import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { authOptions } from "@/lib/auth";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
@@ -13,6 +15,12 @@ function isSupportedResumeUpload(file: File) {
 
 export async function POST(request: NextRequest) {
 	try {
+		const session = await getServerSession(authOptions);
+
+		if (!session?.user?.id) {
+			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+		}
+
 		const formData = await request.formData();
 		const file = formData.get("file");
 		const purpose = String(formData.get("purpose") ?? "resume");

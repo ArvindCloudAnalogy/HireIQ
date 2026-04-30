@@ -134,36 +134,45 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 	return (
 		<div className="relative min-h-screen overflow-hidden bg-linear-to-b from-(--mantl-muted) to-white px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
 			<div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-				<section className="hidden h-full flex-col justify-between rounded-2xl border border-gray-200 bg-white p-8 shadow-lg md:flex text-slate-900">
-					<div className="space-y-5">
-						<div className="inline-flex items-center gap-2 rounded-full border border-(--mantl-primary)/20 bg-(--mantl-primary)/10 px-3 py-1 text-xs font-medium text-(--mantl-primary)">
-							<Sparkles className="size-3.5" />
-							NextAuth, Prisma, and role-based access
+				<section className="relative hidden h-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-8 shadow-lg md:flex text-slate-900">
+					<img
+						src="/assets/logo_HireIQ.svg"
+						alt=""
+						aria-hidden="true"
+						className="pointer-events-none absolute -right-20 top-1/2 h-[68%] max-h-[520px] -translate-y-1/2 opacity-[0.045]"
+					/>
+					<div className="pointer-events-none absolute inset-0 bg-white/72" aria-hidden="true" />
+					<div className="relative z-10 flex h-full flex-col justify-start gap-9 pt-4 lg:pt-6">
+						<div className="space-y-5">
+							<div className="inline-flex items-center gap-2 rounded-full border border-(--mantl-primary)/20 bg-(--mantl-primary)/10 px-3 py-1 text-xs font-medium text-(--mantl-primary)">
+								<Sparkles className="size-3.5" />
+								NextAuth, Prisma, and role-based access
+							</div>
+							<h1 className="max-w-lg text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl">
+								HireIQ keeps hiring process in one secure flow.
+							</h1>
+							<p className="max-w-xl text-base leading-7 text-slate-600">
+								Use one account to post jobs, apply to roles, and route users into the right
+								dashboard automatically.
+							</p>
 						</div>
-						<h1 className="max-w-lg text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl">
-							HireIQ keeps hiring Process in one secure flow.
-						</h1>
-						<p className="max-w-xl text-base leading-7 text-slate-600">
-							Use one account to post jobs, apply to roles, and route users into the right
-							dashboard automatically.
-						</p>
-					</div>
 
-					<div className="grid gap-3 sm:grid-cols-3">
-						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<BadgeCheck className="mb-3 size-5 text-(--mantl-primary)" />
-							<p className="text-sm font-medium text-slate-900">Credential login</p>
-							<p className="mt-1 text-sm text-slate-600">Secure password sign in with JWT sessions.</p>
-						</div>
-						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<Users className="mb-3 size-5 text-(--mantl-primary)" />
-							<p className="text-sm font-medium text-slate-900">Role routing</p>
-							<p className="mt-1 text-sm text-slate-600">Users land in candidate, HR, or interviewer areas.</p>
-						</div>
-						<div className="rounded-2xl border border-gray-200 bg-slate-50 p-4">
-							<LockKeyhole className="mb-3 size-5 text-(--mantl-primary)" />
-							<p className="text-sm font-medium text-slate-900">OAuth ready</p>
-							<p className="mt-1 text-sm text-slate-600">Google and GitHub can join the same auth stack.</p>
+						<div className="grid gap-3 sm:grid-cols-3">
+							<div className="rounded-2xl border border-gray-200 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
+								<BadgeCheck className="mb-3 size-5 text-(--mantl-primary)" />
+								<p className="text-sm font-medium text-slate-900">Credential login</p>
+								<p className="mt-1 text-sm text-slate-600">Secure password sign in with JWT sessions.</p>
+							</div>
+							<div className="rounded-2xl border border-gray-200 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
+								<Users className="mb-3 size-5 text-(--mantl-primary)" />
+								<p className="text-sm font-medium text-slate-900">Role routing</p>
+								<p className="mt-1 text-sm text-slate-600">Users land in candidate, HR, or interviewer areas.</p>
+							</div>
+							<div className="rounded-2xl border border-gray-200 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
+								<LockKeyhole className="mb-3 size-5 text-(--mantl-primary)" />
+								<p className="text-sm font-medium text-slate-900">OAuth ready</p>
+								<p className="mt-1 text-sm text-slate-600">Google and GitHub can join the same auth stack.</p>
+							</div>
 						</div>
 					</div>
 				</section>
