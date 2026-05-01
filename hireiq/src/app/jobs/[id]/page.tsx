@@ -91,11 +91,11 @@ export default function JobDetailPage() {
 
 	const salaryRange =
 		job.salaryMin && job.salaryMax
-			? `$${job.salaryMin.toLocaleString()} - $${job.salaryMax.toLocaleString()}`
+			? `₹${job.salaryMin.toLocaleString()} - ₹${job.salaryMax.toLocaleString()}`
 			: job.salaryMin
-				? `$${job.salaryMin.toLocaleString()}+`
+				? `₹${job.salaryMin.toLocaleString()}+`
 				: job.salaryMax
-					? `Up to $${job.salaryMax.toLocaleString()}`
+					? `Up to ₹${job.salaryMax.toLocaleString()}`
 					: null;
 
 	const deadline = job.applicationDeadline
