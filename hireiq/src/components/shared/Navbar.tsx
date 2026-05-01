@@ -94,6 +94,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 						alt="HireIQ Logo"
 						width={40}
 						height={40}
+							loading="eager"
+							priority
 						className="shrink-0"
 					/>
 

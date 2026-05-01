@@ -168,6 +168,8 @@ export default function ProfileEditor() {
                                             alt="Profile avatar"
                                             width={80}
                                             height={80}
+                                            loading="eager"
+                                            priority
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
