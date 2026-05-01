@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Briefcase, MapPin, DollarSign, Star, Loader } from "lucide-react";
+import { Briefcase, MapPin, Banknote, Star, Loader } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -141,7 +141,7 @@ export default function AllJobsPage() {
 													</span>
 												</div>
 												<div className="flex items-center gap-2">
-													<DollarSign className="size-4 text-cyan-600" />
+													<Banknote className="size-4 text-cyan-600" />
 													<span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
 												</div>
 												{job.skills && job.skills.length > 0 && (

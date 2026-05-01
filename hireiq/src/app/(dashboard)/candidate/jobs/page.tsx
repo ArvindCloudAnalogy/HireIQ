@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { Briefcase, MapPin, DollarSign, Star, Loader2 } from "lucide-react";
+import { Briefcase, MapPin, Banknote, Star, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -204,7 +204,7 @@ export default function CandidateJobsPage() {
 													<span>{job.location || "Remote"}{job.isRemote ? " • Remote" : ""}</span>
 												</div>
 												<div className="flex items-center gap-2">
-													<DollarSign className="h-4 text-cyan-600" />
+														<Banknote className="h-4 text-cyan-600" />
 													<span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
 												</div>
 												{job.skills && job.skills.length > 0 && (

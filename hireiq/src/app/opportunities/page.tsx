@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, DollarSign, Briefcase, ArrowRight, Users, Zap } from "lucide-react";
+import { MapPin, Banknote, Briefcase, ArrowRight, Users, Zap } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

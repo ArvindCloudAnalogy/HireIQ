@@ -15,7 +15,7 @@ import {
   Briefcase,
   Star,
   MapPin,
-  DollarSign,
+  Banknote,
   Sparkles,
 } from "lucide-react";
 
@@ -361,7 +361,7 @@ export default async function LandingPage() {
                       <span>{job.location || 'Location TBD'}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <DollarSign className="size-4 text-cyan-600" />
+                      <Banknote className="size-4 text-cyan-600" />
                       <span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
                     </div>
                     <div className="flex items-center gap-2">

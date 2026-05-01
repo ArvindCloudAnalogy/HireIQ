@@ -10,7 +10,7 @@ import {
 	Calendar,
 	Users,
 	ArrowLeft,
-	DollarSign,
+	Banknote,
 	Loader2,
 } from "lucide-react";
 
@@ -153,7 +153,7 @@ export default function JobDetailPage() {
 
 									{salaryRange && (
 										<div className="flex items-center gap-2 text-slate-600">
-											<DollarSign className="h-5 w-5 text-slate-400" />
+											<Banknote className="h-5 w-5 text-slate-400" />
 											<span>{salaryRange}</span>
 										</div>
 									)}
