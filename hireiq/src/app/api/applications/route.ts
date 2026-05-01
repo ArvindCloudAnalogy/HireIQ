@@ -19,6 +19,7 @@ const applicationListSelect = {
 	createdAt: true,
 	resumeUrl: true,
 	coverLetter: true,
+	aiScore: true,
 	job: {
 		select: {
 			id: true,
