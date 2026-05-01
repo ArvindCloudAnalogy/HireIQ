@@ -34,6 +34,7 @@ export default function ApplyPage() {
 	const jobId = params.jobId as string;
 
 	const [job, setJob] = useState<JobDetails | null>(null);
+	const [hasApplied, setHasApplied] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
 	const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -60,6 +61,20 @@ export default function ApplyPage() {
 		}
 	}, [jobId, router]);
 
+	const fetchApplicationStatus = useCallback(async () => {
+		try {
+			const response = await fetch("/api/applications");
+			if (!response.ok) {
+				return;
+			}
+
+			const applications = await response.json();
+			setHasApplied(applications.some((application: { job: { id: string } }) => application.job.id === jobId));
+		} catch (error) {
+			console.error("Failed to fetch application status:", error);
+		}
+	}, [jobId]);
+
 	useEffect(() => {
 		if (!session) {
 			router.push("/login");
@@ -68,8 +83,9 @@ export default function ApplyPage() {
 
 		queueMicrotask(() => {
 			void fetchJobDetails();
+			void fetchApplicationStatus();
 		});
-	}, [fetchJobDetails, router, session]);
+	}, [fetchApplicationStatus, fetchJobDetails, router, session]);
 
 	useHistoryRestore(() => {
 		if (!session) {
@@ -78,7 +94,8 @@ export default function ApplyPage() {
 
 		setLoading(true);
 		fetchJobDetails();
-	}, [fetchJobDetails, session?.user?.id]);
+		fetchApplicationStatus();
+	}, [fetchApplicationStatus, fetchJobDetails, session?.user?.id]);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -124,9 +141,13 @@ export default function ApplyPage() {
 
 			if (!response.ok) {
 				const error = await response.json();
+				if (response.status === 409) {
+					setHasApplied(true);
+				}
 				throw new Error(error.error || error.message || "Failed to submit application");
 			}
 
+			setHasApplied(true);
 			toast.success("Application submitted successfully!");
 			router.push("/candidate");
 		} catch (error) {
@@ -244,12 +265,14 @@ export default function ApplyPage() {
 									</div>
 
 									<div className="flex gap-3">
-										<Button type="submit" disabled={submitting || !resumeFile} className="flex-1">
+										<Button type="submit" disabled={submitting || hasApplied || !resumeFile} className="flex-1">
 											{submitting ? (
 												<>
 													<Loader2 className="mr-2 animate-spin" size={16} />
 													Submitting...
 												</>
+											) : hasApplied ? (
+												"Applied"
 											) : (
 												"Submit Application"
 											)}

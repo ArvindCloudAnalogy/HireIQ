@@ -4,48 +4,67 @@ import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { createErrorResponse, requireRole } from "@/lib/utils";
 
 const createApplicationSchema = z.object({
 	jobId: z.string().min(1, "A job id is required"),
-	resumeUrl: z.string().url("A valid resume URL is required"),
+	resumeUrl: z.url({
+		error: "A valid resume URL is required",
+	}),
 	coverLetter: z.string().trim().max(2000).optional().default(""),
 });
+const applicationListSelect = {
+	id: true,
+	stage: true,
+	createdAt: true,
+	resumeUrl: true,
+	coverLetter: true,
+	job: {
+		select: {
+			id: true,
+			title: true,
+			location: true,
+			isRemote: true,
+			postedBy: {
+				select: {
+					id: true,
+					name: true,
+				},
+			},
+		},
+	},
+	candidate: {
+		select: {
+			id: true,
+			name: true,
+			email: true,
+		},
+	},
+} as const;
 
 export async function GET() {
 	const session = await getServerSession(authOptions);
 
 	if (!session?.user?.id) {
-		return NextResponse.json([], { status: 200 });
+		return createErrorResponse("Unauthorized", 401);
+	}
+
+	const roleCheck = requireRole(session.user, ["HR_MANAGER", "CANDIDATE"]);
+	if (roleCheck) {
+		return roleCheck;
 	}
 
 	const applications = await prisma.application.findMany({
-		where: {
-			candidateId: session.user.id,
-		},
+		where:
+			session.user.role === "HR_MANAGER"
+				? undefined
+				: {
+					candidateId: session.user.id,
+				},
 		orderBy: {
 			createdAt: "desc",
 		},
-		select: {
-			id: true,
-			stage: true,
-			createdAt: true,
-			resumeUrl: true,
-			coverLetter: true,
-			job: {
-				select: {
-					id: true,
-					title: true,
-					location: true,
-					isRemote: true,
-					postedBy: {
-						select: {
-							id: true,
-							name: true,
-						},
-					},
-				},
-			},
-		},
+		select: applicationListSelect,
 	});
 
 	return NextResponse.json(applications);
@@ -55,7 +74,12 @@ export async function POST(request: NextRequest) {
 	const session = await getServerSession(authOptions);
 
 	if (!session?.user?.id) {
-		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+		return createErrorResponse("Unauthorized", 401);
+	}
+
+	const roleCheck = requireRole(session.user, ["CANDIDATE"]);
+	if (roleCheck) {
+		return roleCheck;
 	}
 
 	const contentType = request.headers.get("content-type") ?? "";
@@ -88,7 +112,7 @@ export async function POST(request: NextRequest) {
 	});
 
 	if (!job) {
-		return NextResponse.json({ error: "Job not found" }, { status: 404 });
+		return createErrorResponse("Job not found", 404);
 	}
 
 	const existingApplication = await prisma.application.findFirst({
@@ -102,7 +126,7 @@ export async function POST(request: NextRequest) {
 	});
 
 	if (existingApplication) {
-		return NextResponse.json({ error: "You have already applied for this job" }, { status: 409 });
+		return createErrorResponse("You have already applied for this job", 409);
 	}
 
 	const application = await prisma.application.create({
@@ -112,13 +136,7 @@ export async function POST(request: NextRequest) {
 			resumeUrl,
 			coverLetter: coverLetter || null,
 		},
-		select: {
-			id: true,
-			stage: true,
-			createdAt: true,
-			resumeUrl: true,
-			coverLetter: true,
-		},
+		select: applicationListSelect,
 	});
 
 	return NextResponse.json(application, { status: 201 });

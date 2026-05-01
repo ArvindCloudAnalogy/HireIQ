@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -25,6 +26,31 @@ export default function JobDetailPage() {
 	const { id } = useParams();
 	const { data: session } = useSession();
 	const { job, loading, error } = useJob(id as string);
+	const [hasApplied, setHasApplied] = useState(false);
+
+	useEffect(() => {
+		if (session?.user?.role !== "CANDIDATE") {
+			return;
+		}
+
+		const fetchApplicationStatus = async () => {
+			try {
+				const response = await fetch("/api/applications");
+				if (!response.ok) {
+					return;
+				}
+
+				const applications = await response.json();
+				setHasApplied(applications.some((application: { job: { id: string } }) => application.job.id === id));
+			} catch (error) {
+				console.error("Failed to fetch application status:", error);
+			}
+		};
+
+		void fetchApplicationStatus();
+	}, [id, session?.user?.role]);
+
+
 
 	if (loading) {
 		return (
@@ -77,6 +103,14 @@ export default function JobDetailPage() {
 		: null;
 
 	const isDeadlinePassed = deadline && deadline < new Date();
+	const buttonLabel =
+		session?.user?.role !== "CANDIDATE"
+			? "Sign in as Candidate to Apply"
+			: hasApplied
+				? "Applied"
+				: isDeadlinePassed
+					? "Application Closed"
+					: "Apply Now";
 
 	const applicantCount = job._count?.applications || 0;
 
@@ -197,24 +231,20 @@ export default function JobDetailPage() {
 								</p>
 
 								{session?.user ? (
-									<Link
-										href={
-											session.user.role === "CANDIDATE"
-												? `/candidate/apply/${job.id}`
-												: "#"
-										}
-									>
+									session.user.role === "CANDIDATE" && !hasApplied && !isDeadlinePassed ? (
+										<Link href={`/candidate/apply/${job.id}`}>
 										<Button
 											size="lg"
-											disabled={isDeadlinePassed || session.user.role !== "CANDIDATE"}
+											disabled={isDeadlinePassed || session.user.role !== "CANDIDATE" || hasApplied}
 										>
-											{session.user.role === "CANDIDATE"
-												? isDeadlinePassed
-													? "Application Closed"
-													: "Apply Now"
-												: "Sign in as Candidate to Apply"}
+											{buttonLabel}
 										</Button>
-									</Link>
+										</Link>
+									) : (
+										<Button size="lg" disabled>
+											{buttonLabel}
+										</Button>
+									)
 								) : (
 									<Link href="/login">
 										<Button size="lg">

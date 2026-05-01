@@ -108,12 +108,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
 				{/* Desktop Links */}
 				{!isDashboardPath && (
-					<div className="hidden items-center gap-1 text-sm font-medium text-slate-700 lg:flex">
+					<div className="hidden items-center gap-1 text-m font-medium text-slate-900 lg:flex">
 						{navLinks.map((link) => (
 							<Link
 								key={link.href}
 								href={link.href}
-								className="px-4 py-2 rounded-lg transition hover:text-cyan-600 hover:bg-slate-50"
+								className="px-4 py-2 rounded-lg transition hover:text-cyan-800 hover:bg-slate-100"
 							>
 								{link.label}
 							</Link>
