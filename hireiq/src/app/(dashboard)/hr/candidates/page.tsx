@@ -6,8 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { format } from "date-fns";
-import { Loader2, X } from "lucide-react";
+import { Loader2, X, Download, Eye, FileText, User, Mail, Calendar, Badge as BadgeIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
 type Stage = "APPLIED" | "SCREENING" | "INTERVIEW" | "OFFER" | "HIRED" | "REJECTED";
@@ -35,6 +37,7 @@ export default function HRCandidatesPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [selected, setSelected] = useState<Application | null>(null);
+  const [showResumeModal, setShowResumeModal] = useState(false);
 
   const refreshApplications = async () => {
     setLoading(true);
@@ -202,51 +205,139 @@ export default function HRCandidatesPage() {
       {selected && (
         <div className="fixed inset-0 z-40 overflow-hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setSelected(null)} />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-lg">
-            <div className="flex items-center justify-between border-b p-4">
-              <h2 className="text-lg font-semibold">{selected.candidate?.name || "Candidate"}</h2>
-              <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
-                <X className="h-4 w-4" />
-              </Button>
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-xl">
+            {/* Header */}
+            <div className="border-b bg-gradient-to-r from-blue-50 to-cyan-50 p-6">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 text-white font-bold text-lg">
+                    {selected.candidate?.name?.charAt(0)?.toUpperCase() || "C"}
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">{selected.candidate?.name || "Candidate"}</h2>
+                    <p className="text-sm text-slate-600">{selected.candidate?.email}</p>
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
 
-            <div className="overflow-y-auto h-[calc(100%-64px)] p-6 space-y-6">
-              {/* Header Info */}
-              <div className="space-y-3">
-                <p className="text-sm text-slate-600">Applied {format(new Date(selected.createdAt), "PPP")}</p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase">Job</p>
-                    <p className="mt-1 font-medium">{selected.job?.title}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase">Score</p>
-                    <p className="mt-1 font-medium">{selected.aiScore ? `${selected.aiScore}/100` : "—"}</p>
-                  </div>
+            {/* Content */}
+            <div className="overflow-y-auto h-[calc(100%-80px)] p-6 space-y-6">
+              {/* Key Metrics */}
+              <div className="grid grid-cols-3 gap-4">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
+                  <p className="text-xs font-medium text-slate-500 uppercase">Score</p>
+                  <p className="mt-2 text-2xl font-bold text-blue-600">
+                    {selected.aiScore ? `${selected.aiScore}/100` : "—"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
+                  <p className="text-xs font-medium text-slate-500 uppercase">Applied</p>
+                  <p className="mt-2 text-xs font-semibold text-slate-700">
+                    {format(new Date(selected.createdAt), "MMM d, yyyy")}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
+                  <p className="text-xs font-medium text-slate-500 uppercase">Status</p>
+                  <Badge className="mt-2 inline-block" variant={selected.stage === "REJECTED" ? "destructive" : "default"}>
+                    {selected.stage}
+                  </Badge>
                 </div>
               </div>
 
-              {/* Candidate Info */}
-              <div className="space-y-3 border-t pt-4">
-                <p className="text-sm font-medium text-slate-900">Candidate Information</p>
+              {/* Job Details */}
+              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <BadgeIcon className="h-4 w-4 text-blue-600" />
+                  Job Details
+                </h3>
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Email</p>
-                  <p className="mt-1 text-sm">{selected.candidate?.email}</p>
+                  <p className="text-xs font-medium text-slate-500 uppercase">Position</p>
+                  <p className="mt-1 font-medium text-slate-900">{selected.job?.title}</p>
+                </div>
+                {selected.job?.location && (
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase">Location</p>
+                    <p className="mt-1 text-sm text-slate-700">{selected.job.location}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Candidate Details */}
+              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <User className="h-4 w-4 text-blue-600" />
+                  Candidate Information
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase">Name</p>
+                    <p className="mt-1 text-sm font-medium text-slate-900">{selected.candidate?.name}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase">Email</p>
+                    <a href={`mailto:${selected.candidate?.email}`} className="mt-1 text-sm text-blue-600 hover:underline">
+                      {selected.candidate?.email}
+                    </a>
+                  </div>
                 </div>
               </div>
 
               {/* Cover Letter */}
               {selected.coverLetter && (
-                <div className="space-y-3 border-t pt-4">
-                  <p className="text-sm font-medium text-slate-900">Cover Letter</p>
-                  <p className="text-sm text-slate-600 line-clamp-4">{selected.coverLetter}</p>
+                <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-3">
+                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-blue-600" />
+                    Cover Letter
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">{selected.coverLetter}</p>
                 </div>
               )}
 
-              {/* Stage Update */}
-              <div className="space-y-3 border-t pt-4">
-                <p className="text-sm font-medium text-slate-900">Update Status</p>
-                <div className="flex flex-wrap gap-2">
+              {/* Resume */}
+              {selected.resumeUrl && (
+                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-blue-600" />
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">Resume</p>
+                        <p className="text-xs text-slate-600">PDF Document</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => setShowResumeModal(true)}
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-2"
+                    >
+                      <Eye className="h-4 w-4" />
+                      View Resume
+                    </Button>
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-2"
+                    >
+                      <a href={selected.resumeUrl} download target="_blank" rel="noreferrer">
+                        <Download className="h-4 w-4" />
+                        Download
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Update Status */}
+              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
+                <h3 className="text-sm font-semibold text-slate-900">Update Application Status</h3>
+                <div className="grid grid-cols-2 gap-2">
                   {(["APPLIED", "SCREENING", "INTERVIEW", "OFFER", "HIRED", "REJECTED"] as const).map((stage) => (
                     <Button
                       key={stage}
@@ -254,33 +345,43 @@ export default function HRCandidatesPage() {
                       size="sm"
                       disabled={updating === selected.id}
                       onClick={() => handleStageUpdate(selected.id, stage)}
+                      className={selected.stage === stage ? "bg-blue-600 hover:bg-blue-700" : ""}
                     >
                       {updating === selected.id ? (
                         <Loader2 className="h-3 w-3 animate-spin mr-2" />
                       ) : null}
+                      {stage === "HIRED" && "✓ "}
+                      {stage === "REJECTED" && "✗ "}
                       {stage.charAt(0).toUpperCase() + stage.slice(1).toLowerCase()}
                     </Button>
                   ))}
                 </div>
               </div>
-
-              {/* Resume Link */}
-              {selected.resumeUrl && (
-                <div className="border-t pt-4">
-                  <a
-                    className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:underline"
-                    href={selected.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    📄 Open Resume
-                  </a>
-                </div>
-              )}
             </div>
           </div>
         </div>
       )}
+
+      {/* Resume Viewer Modal */}
+      <Dialog open={showResumeModal} onOpenChange={setShowResumeModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-blue-600" />
+              Resume - {selected?.candidate?.name}
+            </DialogTitle>
+          </DialogHeader>
+          {selected?.resumeUrl && (
+            <div className="relative w-full h-[70vh] border border-slate-200 rounded-lg bg-slate-50 overflow-hidden">
+              <iframe
+                src={`${selected.resumeUrl}#toolbar=0`}
+                className="w-full h-full"
+                title="Resume"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
