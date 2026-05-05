@@ -197,6 +197,10 @@ export default function HRCandidatesPage() {
                   score: app.aiScore,
                 } as any}
                 onClick={() => setSelected(app)}
+                onViewResume={(url) => {
+                  setSelected(app);
+                  setShowResumeModal(true);
+                }}
               />
             </div>
           ))}

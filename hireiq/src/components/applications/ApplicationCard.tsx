@@ -36,6 +36,7 @@ interface ApplicationCardProps {
 	};
 	href?: string;
 	onClick?: (id: string) => void;
+	onViewResume?: (url: string) => void;
 }
 
 const stageStyles: Record<ApplicationStage, { label: string; className: string }> = {
@@ -47,7 +48,7 @@ const stageStyles: Record<ApplicationStage, { label: string; className: string }
 	REJECTED: { label: "Rejected", className: "bg-red-100 text-red-700" },
 };
 
-export default function ApplicationCard({ application, href, onClick }: ApplicationCardProps) {
+export default function ApplicationCard({ application, href, onClick, onViewResume }: ApplicationCardProps) {
 	const stage = stageStyles[application.stage];
 	const appliedAgo = formatDistanceToNow(new Date(application.createdAt), { addSuffix: true });
 
@@ -91,7 +92,19 @@ export default function ApplicationCard({ application, href, onClick }: Applicat
 						<FileText className="h-4 w-4" />
 						<span>Application #{application.id.slice(0, 8)}</span>
 						{application.resumeUrl && (
-							<a className="ml-3 text-sm text-blue-600 underline" href={application.resumeUrl} target="_blank" rel="noreferrer">Resume</a>
+							onViewResume ? (
+								<button
+									className="ml-3 text-sm text-blue-600 underline"
+									onClick={(e) => {
+										e.stopPropagation();
+										if (application.resumeUrl) onViewResume(application.resumeUrl);
+									}}
+								>
+									Resume
+								</button>
+							) : (
+								<a className="ml-3 text-sm text-blue-600 underline" href={application.resumeUrl} target="_blank" rel="noreferrer">Resume</a>
+							)
 						)}
 					</div>
 
