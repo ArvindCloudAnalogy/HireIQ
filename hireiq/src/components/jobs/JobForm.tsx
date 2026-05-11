@@ -85,18 +85,31 @@ export default function JobForm({ job, onSubmit }: JobFormProps) {
 				return;
 			}
 
+			// Format the data for API submission
+			const submitData = {
+				...data,
+				// Convert datetime-local to ISO 8601 if provided
+				applicationDeadline: data.applicationDeadline
+					? new Date(data.applicationDeadline).toISOString()
+					: null,
+				// Ensure null values are properly handled
+				salaryMin: data.salaryMin || null,
+				salaryMax: data.salaryMax || null,
+			};
+
 			const url = job ? `/api/jobs/${job.id}` : "/api/jobs";
 			const method = job ? "PUT" : "POST";
 
 			const response = await fetch(url, {
 				method,
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(data),
+				body: JSON.stringify(submitData),
 			});
 
 			if (!response.ok) {
 				const error = await response.json();
-				throw new Error(error.error || `Failed to ${job ? "update" : "create"} job`);
+				console.error("API error response:", error);
+				throw new Error(error.error || error.message || `Failed to ${job ? "update" : "create"} job`);
 			}
 
 			const result = await response.json();
@@ -110,6 +123,7 @@ export default function JobForm({ job, onSubmit }: JobFormProps) {
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "An error occurred";
 			toast.error(message);
+			console.error("Form submission error:", error);
 		} finally {
 			setLoading(false);
 		}

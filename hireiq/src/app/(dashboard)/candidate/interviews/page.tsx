@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Calendar, Clock, MapPin, Video, Loader2 } from "lucide-react";
@@ -29,49 +29,18 @@ export default function InterviewsPage() {
 	const router = useRouter();
 
 	const [interviews, setInterviews] = useState<Interview[]>([]);
-	const [upcomingInterviews, setUpcomingInterviews] = useState<Interview[]>([]);
-	const [completedInterviews, setCompletedInterviews] = useState<Interview[]>([]);
 	const [loading, setLoading] = useState(true);
-
-	useEffect(() => {
-		if (!session) {
-			router.push("/login");
-			return;
-		}
-
-		fetchInterviews();
-	}, [session]);
-
-	useEffect(() => {
-		const now = new Date();
-		const upcoming = interviews.filter((i) => new Date(i.scheduledAt) > now);
-		const completed = interviews.filter((i) => i.completedAt || new Date(i.scheduledAt) <= now);
-
-		setUpcomingInterviews(upcoming.sort((a, b) => 
-			new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()
-		));
-		setCompletedInterviews(completed.sort((a, b) => 
-			new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime()
-		));
-	}, [interviews]);
-
-	useHistoryRestore(() => {
-		setLoading(true);
-		fetchInterviews();
-	}, [interviews.length]);
 
 	const fetchInterviews = async () => {
 		try {
 			const response = await fetch("/api/interviews");
 			if (!response.ok) {
 				console.error("Failed to fetch interviews:", response.status);
-				setLoading(false);
 				return;
 			}
 			const contentType = response.headers.get("content-type");
 			if (!contentType?.includes("application/json")) {
 				console.error("Invalid response type:", contentType);
-				setLoading(false);
 				return;
 			}
 			const data = await response.json();
@@ -82,6 +51,31 @@ export default function InterviewsPage() {
 			setLoading(false);
 		}
 	};
+
+	useEffect(() => {
+		if (!session) {
+			router.push("/login");
+			return;
+		}
+
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		void fetchInterviews();
+	}, [session, router]);
+
+	const { upcomingInterviews: upcomingInterviewItems, completedInterviews: completedInterviewItems } = useMemo(() => {
+		const now = new Date();
+		const upcoming = interviews.filter((i) => new Date(i.scheduledAt) > now);
+		const completed = interviews.filter((i) => i.completedAt || new Date(i.scheduledAt) <= now);
+
+		return {
+			upcomingInterviews: upcoming.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()),
+			completedInterviews: completed.sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime()),
+		};
+	}, [interviews]);
+
+	useHistoryRestore(() => {
+		void fetchInterviews();
+	}, [fetchInterviews]);
 
 	const getModeIcon = (mode: string) => {
 		switch (mode) {
@@ -125,7 +119,7 @@ export default function InterviewsPage() {
 				{/* Upcoming Interviews */}
 				<div className="mb-12">
 					<h2 className="mb-4 text-xl font-semibold text-slate-900">Upcoming Interviews</h2>
-					{upcomingInterviews.length === 0 ? (
+					{upcomingInterviewItems.length === 0 ? (
 						<Card>
 							<CardContent className="py-12 text-center">
 								<Calendar className="mx-auto mb-4 text-slate-300" size={48} />
@@ -134,7 +128,7 @@ export default function InterviewsPage() {
 						</Card>
 					) : (
 						<div className="space-y-4">
-							{upcomingInterviews.map((interview) => {
+							{upcomingInterviewItems.map((interview) => {
 								const interviewDate = new Date(interview.scheduledAt);
 								const isToday = interviewDate.toDateString() === new Date().toDateString();
 								const isSoon = 
@@ -201,11 +195,11 @@ export default function InterviewsPage() {
 				</div>
 
 				{/* Completed Interviews */}
-				{completedInterviews.length > 0 && (
+				{completedInterviewItems.length > 0 && (
 					<div>
 						<h2 className="mb-4 text-xl font-semibold text-slate-900">Past Interviews</h2>
 						<div className="space-y-4">
-							{completedInterviews.map((interview) => {
+							{completedInterviewItems.map((interview) => {
 								const interviewDate = new Date(interview.scheduledAt);
 								return (
 									<Card key={interview.id} className="opacity-75">

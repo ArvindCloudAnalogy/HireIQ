@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 datasource db {
   provider = "postgresql"
@@ -159,4 +160,17 @@ model Account {
   @@unique([provider, providerAccountId])
   @@index([userId])
   @@map("accounts")
+}
+
+model LoginAttempt {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  failureCount  Int      @default(0)
+  lockedUntil   DateTime?
+  lastFailedAt  DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([lockedUntil])
+  @@map("login_attempts")
 }

@@ -28,15 +28,6 @@ export default function ProfileEditor() {
     const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "", confirmNewPassword: "" });
     const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null);
 
-    useEffect(() => {
-        fetchProfile();
-    }, []);
-
-    useHistoryRestore(() => {
-        setLoading(true);
-        fetchProfile();
-    }, []);
-
     const fetchProfile = async () => {
         try {
             const response = await fetch("/api/profile");
@@ -54,6 +45,15 @@ export default function ProfileEditor() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void fetchProfile();
+    }, [fetchProfile]);
+
+    useHistoryRestore(() => {
+        void fetchProfile();
+    }, [fetchProfile]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -288,9 +288,10 @@ export default function ProfileEditor() {
                                     setUpdating(true);
 
                                     try {
-                                        const payload: any = {};
+                                        const payload: { currentPassword?: string; newPassword: string } = {
+                                            newPassword: passwordForm.newPassword,
+                                        };
                                         if (passwordForm.currentPassword) payload.currentPassword = passwordForm.currentPassword;
-                                        payload.newPassword = passwordForm.newPassword;
 
                                         const response = await fetch("/api/profile", {
                                             method: "PUT",
@@ -305,8 +306,9 @@ export default function ProfileEditor() {
 
                                         toast.success("Password changed");
                                         setPasswordForm({ currentPassword: "", newPassword: "", confirmNewPassword: "" });
-                                    } catch (err: any) {
-                                        toast.error(err?.message || "Failed to change password");
+                                    } catch (err) {
+                                        const message = err instanceof Error ? err.message : "Failed to change password";
+                                        toast.error(message);
                                     } finally {
                                         setUpdating(false);
                                     }

@@ -1,5 +1,53 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import logger from "@/lib/logger";
+
+
+function validateCORS(request: NextRequest): NextResponse | null {
+  const pathname = request.nextUrl.pathname;
+
+  if (!pathname.startsWith("/api")) {
+    return null;
+  }
+
+  const origin = request.headers.get("origin");
+  const nextAuthUrl = process.env.NEXTAUTH_URL;
+  const isOptionsRequest = request.method === "OPTIONS";
+
+  if (!nextAuthUrl) {
+    logger.error({ origin }, "NEXTAUTH_URL is not set. Rejecting API request");
+    return NextResponse.json(
+      { error: "API endpoint not properly configured" },
+      { status: 500 }
+    );
+  }
+
+  // Allow requests from same origin (NEXTAUTH_URL)
+  const allowedOrigin = new URL(nextAuthUrl).origin;
+
+  if (isOptionsRequest) {
+    return new NextResponse(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": allowedOrigin,
+        "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-CSRF-Token",
+        "Access-Control-Max-Age": "86400",
+      },
+    });
+  }
+
+  if (origin && origin !== allowedOrigin) {
+    logger.warn({ origin, allowedOrigin }, "CORS violation: rejected request from unauthorized origin");
+    return NextResponse.json(
+      { error: "CORS policy violation: origin not allowed" },
+      { status: 403 }
+    );
+  }
+
+  return null;
+}
 
 const ROLE_HOME_ROUTES = {
   HR_MANAGER: "/hr",
@@ -24,6 +72,12 @@ function isRoleProtectedPath(pathname: string) {
 }
 
 export default withAuth((request) => {
+  // Check CORS for API routes first
+  const corsResponse = validateCORS(request);
+  if (corsResponse) {
+    return corsResponse;
+  }
+
   const { nextUrl, nextauth } = request;
   const pathname = nextUrl.pathname;
   const token = nextauth.token as { role?: string } | null;
@@ -57,5 +111,5 @@ export default withAuth((request) => {
 });
 
 export const config = {
-  matcher: ["/login", "/signup", "/hr/:path*", "/interviewer/:path*", "/candidate/:path*"],
+  matcher: ["/api/:path*", "/login", "/signup", "/hr/:path*", "/interviewer/:path*", "/candidate/:path*"],
 };

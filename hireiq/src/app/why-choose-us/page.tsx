@@ -104,7 +104,7 @@ export default async function WhyChooseUsPage() {
           <div className="mx-auto max-w-6xl">
             <div className="text-center space-y-6">
               <h1 className="text-5xl sm:text-6xl font-bold text-slate-900">
-                Why Choose <span className="text-transparent bg-clip-text bg-linear-to-r from-cyan-600 to-blue-600">HireIQ?</span>
+                Why Choose <span className="text-transparent bg-clip-text bg-linear-to-r from-cyan-600 to-blue-600">CloudAnalogy?</span>
               </h1>
               <p className="text-xl text-slate-600 max-w-3xl mx-auto">
                 We&apos;ve reimagined recruitment to be smarter, fairer, and more effective for both candidates and employers.

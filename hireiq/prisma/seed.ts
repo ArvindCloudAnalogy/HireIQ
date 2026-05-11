@@ -16,10 +16,17 @@ async function main() {
 	console.log("🌱 Seeding database...");
 
 	// Clean existing data
-	await prisma.application.deleteMany({});
-	await prisma.interview.deleteMany({});
-	await prisma.job.deleteMany({});
-	await prisma.user.deleteMany({});
+	await prisma.$executeRawUnsafe(`
+		TRUNCATE TABLE
+			"interviews",
+			"applications",
+			"jobs",
+			"users",
+			"sessions",
+			"accounts",
+			"verification_tokens"
+		RESTART IDENTITY CASCADE;
+	`);
 
 	// Create HR Manager
 	const hrUser = await prisma.user.create({

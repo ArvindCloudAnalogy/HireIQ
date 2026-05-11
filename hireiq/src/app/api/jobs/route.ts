@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { prisma } from "@/lib/db";
 import { createErrorResponse, requireRole } from "@/lib/utils";
 
@@ -106,6 +107,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
 	try {
+		// Validate CSRF token for this unsafe method
+		const csrfError = await validateCsrfRequest(request);
+		if (csrfError) {
+			return csrfError;
+		}
+
 		const session = await getServerSession(authOptions);
 
 		// Check authentication

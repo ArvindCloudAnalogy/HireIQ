@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getProviders, signIn } from "next-auth/react";
+import { toast } from "sonner";
 import {
 	ArrowRight,
 	BadgeCheck,
@@ -29,13 +30,26 @@ function getCallbackUrl(searchParams: ReturnType<typeof useSearchParams>) {
 	return searchParams?.get("callbackUrl") ?? "/candidate";
 }
 
-export function AuthPanel({ mode }: { mode: AuthMode }) {
+function getAuthErrorMessage(error: string | undefined | null) {
+	const ERROR_MESSAGES: Record<string, string> = {
+		ACCOUNT_LOCKED: "Your account is temporarily locked. Please try again later.",
+		RATE_LIMIT_EXCEEDED: "Too many login attempts. Please wait before trying again.",
+		CredentialsSignin: "Invalid email or password.",
+		default: "Something went wrong. Please try again.",
+	};
+
+	if (!error) return ERROR_MESSAGES.default;
+
+	return ERROR_MESSAGES[error] ?? ERROR_MESSAGES.default;
+}
+
+export function AuthPanel({ mode, initialError }: { mode: AuthMode; initialError?: string | null }) {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const callbackUrl = useMemo(() => getCallbackUrl(searchParams), [searchParams]);
 	const [isPending, startTransition] = useTransition();
 	const [availableProviders, setAvailableProviders] = useState<Partial<Record<ProviderId, boolean>>>({});
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<string | null>(initialError ?? null);
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -95,7 +109,12 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 				const result = await response.json();
 
 				if (!response.ok) {
-					setError(result?.issues ? formatSignupErrors(result.issues) : result?.error ?? "Unable to create account.");
+					const message = result?.issues
+						? formatSignupErrors(result.issues)
+						: result?.error ?? "Unable to create account.";
+
+					setError(message);
+					toast.error(message);
 					return;
 				}
 
@@ -107,7 +126,9 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 				});
 
 				if (!signInResult?.ok) {
-					setError("Account created, but sign in failed. Please sign in manually.");
+					const message = getAuthErrorMessage(signInResult?.error) || "Account created, but sign in failed. Please sign in manually.";
+					setError(message);
+					toast.error(message);
 					return;
 				}
 
@@ -123,7 +144,9 @@ export function AuthPanel({ mode }: { mode: AuthMode }) {
 			});
 
 			if (!signInResult?.ok) {
-				setError(signInResult?.error === "CredentialsSignin" ? "Invalid email or password." : signInResult?.error ?? "Sign in failed.");
+				const message = getAuthErrorMessage(signInResult?.error);
+				setError(message);
+				toast.error(message);
 				return;
 			}
 

@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authOptions } from "@/lib/auth";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { prisma } from "@/lib/db";
 import { compare, hash } from "bcryptjs";
 import { z } from "zod";
@@ -32,6 +33,12 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+	// Validate CSRF token for this unsafe method
+	const csrfError = await validateCsrfRequest(request);
+	if (csrfError) {
+		return csrfError;
+	}
+
 	const session = await getServerSession(authOptions);
 
 	if (!session?.user?.id) {

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { prisma } from "@/lib/db";
 import { createErrorResponse, requireRole } from "@/lib/utils";
 
@@ -93,6 +94,12 @@ export async function PUT(
 	request: NextRequest,
 	{ params }: { params: Promise<{ id: string }> }
 ) {
+	// Validate CSRF token for this unsafe method
+	const csrfError = await validateCsrfRequest(request);
+	if (csrfError) {
+		return csrfError;
+	}
+
 	const { id } = await params;
 	const session = await getServerSession(authOptions);
 
@@ -134,9 +141,15 @@ export async function PUT(
 }
 
 export async function DELETE(
-	_request: NextRequest,
+	request: NextRequest,
 	{ params }: { params: Promise<{ id: string }> }
 ) {
+	// Validate CSRF token for this unsafe method
+	const csrfError = await validateCsrfRequest(request);
+	if (csrfError) {
+		return csrfError;
+	}
+
 	const { id } = await params;
 	const session = await getServerSession(authOptions);
 

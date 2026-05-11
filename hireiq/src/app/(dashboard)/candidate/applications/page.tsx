@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Filter, Loader2 } from "lucide-react";
 
+import RoleGuard from "@/components/shared/RoleGuard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ApplicationCard from "@/components/applications/ApplicationCard";
 import { useHistoryRestore } from "@/hooks/useHistoryRestore";
@@ -29,9 +30,24 @@ export default function ApplicationsPage() {
 	const router = useRouter();
 
 	const [applications, setApplications] = useState<Application[]>([]);
-	const [filteredApplications, setFilteredApplications] = useState<Application[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [filter, setFilter] = useState<string>("ALL");
+
+	async function fetchApplications() {
+		try {
+			const res = await fetch("/api/applications");
+			if (!res.ok) {
+				console.error("Failed to fetch applications", res.status);
+				return;
+			}
+			const data = await res.json();
+			setApplications(data);
+		} catch (e) {
+			console.error(e);
+		} finally {
+			setLoading(false);
+		}
+	}
 
 	useEffect(() => {
 		if (!session) {
@@ -39,39 +55,15 @@ export default function ApplicationsPage() {
 			return;
 		}
 
+		// eslint-disable-next-line react-hooks/set-state-in-effect
 		void fetchApplications();
-	}, [session]);
-
-	useEffect(() => {
-		if (filter === "ALL") {
-			setFilteredApplications(applications);
-		} else {
-			setFilteredApplications(applications.filter((app) => app.stage === filter));
-		}
-	}, [filter, applications]);
+	}, [session, router]);
 
 	useHistoryRestore(() => {
-		setLoading(true);
 		void fetchApplications();
-	}, [applications.length]);
+	}, [fetchApplications]);
 
-	async function fetchApplications() {
-		try {
-			const res = await fetch("/api/applications");
-			if (!res.ok) {
-				console.error("Failed to fetch applications", res.status);
-				setLoading(false);
-				return;
-			}
-			const data = await res.json();
-			setApplications(data);
-			setFilteredApplications(data);
-		} catch (e) {
-			console.error(e);
-		} finally {
-			setLoading(false);
-		}
-	}
+	const filteredApplications = filter === "ALL" ? applications : applications.filter((app) => app.stage === filter);
 
 	if (loading) {
 		return (
@@ -82,44 +74,42 @@ export default function ApplicationsPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
-			<div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-				{/* Header */}
-				<div className="mb-8">
-					<h1 className="text-3xl font-bold text-slate-900">My Applications</h1>
-					<p className="mt-2 text-slate-600">Track and manage all your job applications</p>
-				</div>
-
-				{/* Filter */}
-				<div className="mb-6 flex items-center gap-4">
-					<Filter size={20} className="text-slate-500" />
-					<Select value={filter} onValueChange={setFilter}>
-						<SelectTrigger className="w-48">
-							<SelectValue placeholder="Filter by stage" />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="ALL">All Applications</SelectItem>
-							<SelectItem value="APPLIED">Applied</SelectItem>
-							<SelectItem value="HIRED">Hired</SelectItem>
-						</SelectContent>
-					</Select>
-				</div>
-
-				{/* Applications list */}
-				{filteredApplications.length === 0 ? (
-					<div className="text-center text-slate-600">No applications found.</div>
-				) : (
-					<div className="grid gap-4">
-						{filteredApplications.map((application) => (
-							<ApplicationCard
-								key={application.id}
-								application={application}
-								href={`/candidate/applications/${application.id}`}
-							/>
-						))}
+		<RoleGuard allowedRoles={["CANDIDATE"]}>
+			<div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
+				<div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+					{/* Header */}
+					<div className="mb-8">
+						<h1 className="text-3xl font-bold text-slate-900">My Applications</h1>
+						<p className="mt-2 text-slate-600">Track and manage all your job applications</p>
 					</div>
-				)}
+
+					{/* Filter */}
+					<div className="mb-6 flex items-center gap-4">
+						<Filter size={20} className="text-slate-500" />
+						<Select value={filter} onValueChange={setFilter}>
+							<SelectTrigger className="w-48">
+								<SelectValue placeholder="Filter by stage" />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="ALL">All Applications</SelectItem>
+								<SelectItem value="APPLIED">Applied</SelectItem>
+								<SelectItem value="HIRED">Hired</SelectItem>
+							</SelectContent>
+						</Select>
+					</div>
+
+					{/* Applications list */}
+					{filteredApplications.length === 0 ? (
+						<div className="text-center text-slate-600">No applications found.</div>
+					) : (
+						<div className="grid gap-4">
+							{filteredApplications.map((application) => (
+								<ApplicationCard key={application.id} application={application} href={`/candidate/applications/${application.id}`} />
+							))}
+						</div>
+					)}
+				</div>
 			</div>
-		</div>
+		</RoleGuard>
 	);
 }

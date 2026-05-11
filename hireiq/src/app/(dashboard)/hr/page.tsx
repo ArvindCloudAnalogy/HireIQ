@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Briefcase, Users, TrendingUp, FileText } from "lucide-react";
@@ -8,8 +9,54 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import RoleGuard from "@/components/shared/RoleGuard";
 
+interface HRStats {
+	activeJobs: number;
+	totalApplicants: number;
+	inPipeline: number;
+	offersMade: number;
+}
+
 export default function HRDashboard() {
 	const { data: session } = useSession();
+	const [stats, setStats] = useState<HRStats>({
+		activeJobs: 0,
+		totalApplicants: 0,
+		inPipeline: 0,
+		offersMade: 0,
+	});
+	const [loading, setLoading] = useState(true);
+
+	useEffect(() => {
+		let isMounted = true;
+
+		const fetchStats = async () => {
+			try {
+				const response = await fetch("/api/hr/stats");
+
+				if (!response.ok) {
+					throw new Error("Failed to fetch HR stats");
+				}
+
+				const data = (await response.json()) as HRStats;
+
+				if (isMounted) {
+					setStats(data);
+				}
+			} catch (error) {
+				console.error("Failed to load HR stats:", error);
+			} finally {
+				if (isMounted) {
+					setLoading(false);
+				}
+			}
+		};
+
+		void fetchStats();
+
+		return () => {
+			isMounted = false;
+		};
+	}, []);
 
 	return (
 		<RoleGuard allowedRoles={["HR_MANAGER"]}>
@@ -31,7 +78,9 @@ export default function HRDashboard() {
 							<div className="flex items-center justify-between">
 								<div>
 									<p className="text-sm text-slate-600">Active Jobs</p>
-									<p className="mt-2 text-3xl font-bold text-slate-900">0</p>
+									<p className="mt-2 text-3xl font-bold text-slate-900">
+										{loading ? "..." : stats.activeJobs}
+									</p>
 								</div>
 								<Briefcase className="size-12 text-blue-500 opacity-20" />
 							</div>
@@ -43,7 +92,9 @@ export default function HRDashboard() {
 							<div className="flex items-center justify-between">
 								<div>
 									<p className="text-sm text-slate-600">Total Applicants</p>
-									<p className="mt-2 text-3xl font-bold text-slate-900">0</p>
+									<p className="mt-2 text-3xl font-bold text-slate-900">
+										{loading ? "..." : stats.totalApplicants}
+									</p>
 								</div>
 								<Users className="size-12 text-green-500 opacity-20" />
 							</div>
@@ -55,7 +106,9 @@ export default function HRDashboard() {
 							<div className="flex items-center justify-between">
 								<div>
 									<p className="text-sm text-slate-600">In Pipeline</p>
-									<p className="mt-2 text-3xl font-bold text-slate-900">0</p>
+									<p className="mt-2 text-3xl font-bold text-slate-900">
+										{loading ? "..." : stats.inPipeline}
+									</p>
 								</div>
 								<TrendingUp className="size-12 text-purple-500 opacity-20" />
 							</div>
@@ -67,7 +120,9 @@ export default function HRDashboard() {
 							<div className="flex items-center justify-between">
 								<div>
 									<p className="text-sm text-slate-600">Offers Made</p>
-									<p className="mt-2 text-3xl font-bold text-slate-900">0</p>
+									<p className="mt-2 text-3xl font-bold text-slate-900">
+										{loading ? "..." : stats.offersMade}
+									</p>
 								</div>
 								<FileText className="size-12 text-orange-500 opacity-20" />
 							</div>

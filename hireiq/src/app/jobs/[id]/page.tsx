@@ -160,7 +160,9 @@ export default function JobDetailPage() {
 
 									<div className="flex items-center gap-2 text-slate-600">
 										<Briefcase className="h-5 w-5 text-slate-400" />
-										<span>{applicantCount} applicant(s)</span>
+										<span>
+											{applicantCount} applicant{applicantCount !== 1 ? "s" : ""}
+										</span>
 									</div>
 
 									{deadline && (
@@ -233,12 +235,12 @@ export default function JobDetailPage() {
 								{session?.user ? (
 									session.user.role === "CANDIDATE" && !hasApplied && !isDeadlinePassed ? (
 										<Link href={`/candidate/apply/${job.id}`}>
-										<Button
-											size="lg"
-											disabled={isDeadlinePassed || session.user.role !== "CANDIDATE" || hasApplied}
-										>
-											{buttonLabel}
-										</Button>
+											<Button
+												size="lg"
+												disabled={isDeadlinePassed || session.user.role !== "CANDIDATE" || hasApplied}
+											>
+												{buttonLabel}
+											</Button>
 										</Link>
 									) : (
 										<Button size="lg" disabled>
