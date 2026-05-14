@@ -11,8 +11,11 @@ const feedbackSchema = z.object({
   recommendation: z.boolean().optional(),
 });
 
-export async function PUT(request: NextRequest, context: any) {
-  const { params } = context;
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return createErrorResponse("Unauthorized", 401);
@@ -28,7 +31,7 @@ export async function PUT(request: NextRequest, context: any) {
 
     const { feedback, rating, recommendation } = parsed.data;
 
-    const interview = await prisma.interview.findUnique({ where: { id: params.id } });
+    const interview = await prisma.interview.findUnique({ where: { id } });
     if (!interview) return createErrorResponse("Interview not found", 404);
 
     // If the user is an interviewer, ensure they own this interview
@@ -38,7 +41,7 @@ export async function PUT(request: NextRequest, context: any) {
     }
 
     const updated = await prisma.interview.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         feedback: feedback ?? undefined,
         rating: rating ?? undefined,

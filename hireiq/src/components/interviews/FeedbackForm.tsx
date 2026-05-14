@@ -1,10 +1,12 @@
 "use client";
 import * as React from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export default function FeedbackForm({ interviewId, onSubmitted }: { interviewId: string; onSubmitted?: (data: Record<string, unknown>) => void }) {
+  const router = useRouter();
   const [rating, setRating] = useState<number | undefined>(undefined);
   const [feedback, setFeedback] = useState("");
   const [recommendation, setRecommendation] = useState<boolean | undefined>(undefined);
@@ -12,6 +14,11 @@ export default function FeedbackForm({ interviewId, onSubmitted }: { interviewId
 
   async function handleSubmit(e?: React.FormEvent) {
     e?.preventDefault();
+    if (!interviewId) {
+      toast.error("Interview id is missing");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -26,6 +33,7 @@ export default function FeedbackForm({ interviewId, onSubmitted }: { interviewId
 
       toast.success('Feedback submitted');
       onSubmitted?.(json);
+      router.push(`/interviewer/feedback/${interviewId}/submitted`);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       toast.error(message ?? 'Failed');
@@ -59,7 +67,7 @@ export default function FeedbackForm({ interviewId, onSubmitted }: { interviewId
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={loading}>{loading ? 'Submitting...' : 'Submit Feedback'}</Button>
+        <Button type="submit" disabled={loading || !interviewId}>{loading ? 'Submitting...' : 'Submit Feedback'}</Button>
       </div>
     </form>
   );

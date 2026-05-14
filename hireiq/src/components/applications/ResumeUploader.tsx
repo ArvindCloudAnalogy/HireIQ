@@ -12,6 +12,8 @@ interface ResumeUploaderProps {
 	value: File | null;
 	onChange: (file: File | null) => void;
 	disabled?: boolean;
+	parsing?: boolean;
+	parsedData?: { skills?: string[]; score?: number | null } | null;
 }
 
 function validateResumeFile(file: File) {
@@ -26,7 +28,7 @@ function validateResumeFile(file: File) {
 	return null;
 }
 
-export function ResumeUploader({ value, onChange, disabled = false }: ResumeUploaderProps) {
+export function ResumeUploader({ value, onChange, disabled = false, parsing = false, parsedData = null }: ResumeUploaderProps) {
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
 	const previewUrl = useMemo(() => (value ? URL.createObjectURL(value) : ""), [value]);
@@ -181,6 +183,32 @@ export function ResumeUploader({ value, onChange, disabled = false }: ResumeUplo
 					</div>
 				)}
 			</div>
+			{parsing && (
+				<p className="mt-2 text-sm text-slate-500">Analyzing resume with AI...</p>
+			)}
+
+			{parsedData && (
+				<div className="mt-3 rounded-lg border border-slate-200 bg-white p-4">
+					<p className="text-xs font-medium uppercase text-slate-500">AI Analysis</p>
+					<div className="mt-2 flex items-center justify-between">
+						<div>
+							{Array.isArray(parsedData.skills) && parsedData.skills.length > 0 ? (
+								<div className="flex flex-wrap gap-2">
+									{parsedData.skills.map((s) => (
+										<span key={s} className="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-700">{s}</span>
+									))}
+								</div>
+							) : (
+								<p className="text-sm text-slate-500">No skills detected</p>
+							)}
+						</div>
+						<div className="text-right">
+							<p className="text-xs text-slate-500">Score</p>
+							<p className="mt-1 text-lg font-bold text-blue-600">{parsedData.score ?? "—"}</p>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }

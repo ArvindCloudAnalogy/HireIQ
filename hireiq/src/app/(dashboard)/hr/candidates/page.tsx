@@ -2,10 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
-import { Badge as BadgeIcon, FileText, Loader2, User, X } from "lucide-react";
+import { Badge as BadgeIcon, CalendarDays, FileText, Loader2, User, X } from "lucide-react";
 import { toast } from "sonner";
 
 import ApplicationCard from "@/components/applications/ApplicationCard";
+import InterviewScheduler from "@/components/interviews/InterviewScheduler";
 import RoleGuard from "@/components/shared/RoleGuard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,15 +17,31 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type Stage = "APPLIED" | "SCREENING" | "INTERVIEW" | "OFFER" | "HIRED" | "REJECTED";
 
+interface ParsedResumeData {
+  skills?: string[];
+}
+
+interface Interview {
+  id: string;
+  scheduledAt: string;
+  mode: "ONLINE" | "ONSITE" | "PHONE";
+  meetingLink?: string | null;
+  notes?: string | null;
+  completedAt?: string | null;
+  interviewer?: { id: string; name?: string | null; email?: string | null } | null;
+}
+
 interface Application {
   id: string;
   createdAt: string;
   stage: Stage;
   aiScore?: number | null;
   resumeUrl?: string | null;
+  parsedData?: ParsedResumeData | null;
   candidate?: { id: string; name?: string | null; email?: string | null } | null;
   job?: { id: string; title: string; location?: string | null; isRemote?: boolean } | null;
   coverLetter?: string | null;
+  interviews?: Interview[];
 }
 
 export default function HRCandidatesPage() {
@@ -129,6 +146,32 @@ export default function HRCandidatesPage() {
     }
   };
 
+  const handleInterviewScheduled = (interview: Record<string, unknown>) => {
+    const scheduledInterview = interview as unknown as Interview;
+
+    setApplications((current) =>
+      current.map((application) =>
+        application.id === selected?.id
+          ? {
+              ...application,
+              stage: "INTERVIEW",
+              interviews: [scheduledInterview, ...(application.interviews ?? [])],
+            }
+          : application
+      )
+    );
+
+    setSelected((previous) =>
+      previous
+        ? {
+            ...previous,
+            stage: "INTERVIEW",
+            interviews: [scheduledInterview, ...(previous.interviews ?? [])],
+          }
+        : previous
+    );
+  };
+
   return (
     <RoleGuard allowedRoles={["HR_MANAGER"]}>
       <div className="mx-auto max-w-7xl py-8">
@@ -221,7 +264,6 @@ export default function HRCandidatesPage() {
                         location: application.job.location ?? null,
                         isRemote: application.job.isRemote ?? false,
                       },
-                      score: application.aiScore,
                     }}
                     onClick={() => setSelected(application)}
                     onViewResume={() => {
@@ -259,7 +301,20 @@ export default function HRCandidatesPage() {
                 <div className="grid grid-cols-3 gap-4">
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
                     <p className="text-xs font-medium uppercase text-slate-500">Score</p>
-                    <p className="mt-2 text-2xl font-bold text-blue-600">{selected.aiScore ? `${selected.aiScore}/100` : "—"}</p>
+                    <div className="mt-2 flex items-center justify-center">
+                      <div
+                        className={`flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold ${
+                          typeof selected.aiScore === "number" && selected.aiScore >= 75
+                            ? "bg-emerald-100 text-emerald-700"
+                            : typeof selected.aiScore === "number" && selected.aiScore >= 50
+                            ? "bg-yellow-100 text-yellow-700"
+                            : typeof selected.aiScore === "number"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-slate-100 text-slate-700"
+                        }`}>
+                        {selected.aiScore ? `${selected.aiScore}` : "—"}
+                      </div>
+                    </div>
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
                     <p className="text-xs font-medium uppercase text-slate-500">Applied</p>
@@ -307,12 +362,75 @@ export default function HRCandidatesPage() {
                   </div>
                 </div>
 
+                {selected.parsedData && (
+                  <div className="rounded-lg border border-slate-200 bg-white p-4">
+                    <h4 className="text-sm font-semibold">Parsed Resume</h4>
+                    <div className="mt-3">
+                      <p className="text-xs font-medium uppercase text-slate-500">Skills</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {Array.isArray(selected.parsedData.skills) && selected.parsedData.skills.length > 0 ? (
+                          selected.parsedData.skills.map((skill: string) => (
+                            <span key={skill} className="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-700">
+                              {skill}
+                            </span>
+                          ))
+                        ) : (
+                          <p className="text-sm text-slate-500">No skills detected</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {selected.coverLetter && (
                   <div className="rounded-lg border bg-slate-50 p-4">
                     <h4 className="text-sm font-medium">Cover letter</h4>
                     <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{selected.coverLetter}</p>
                   </div>
                 )}
+
+                <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <CalendarDays className="h-4 w-4 text-blue-600" /> Assign Interview
+                  </h3>
+
+                  {selected.interviews && selected.interviews.length > 0 ? (
+                    <div className="space-y-3">
+                      {selected.interviews.map((interview) => (
+                        <div key={interview.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-semibold text-slate-900">
+                                {interview.interviewer?.name ?? interview.interviewer?.email ?? "Interviewer"}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {format(new Date(interview.scheduledAt), "MMM d, yyyy h:mm a")} - {interview.mode}
+                              </p>
+                            </div>
+                            <Badge variant={interview.completedAt ? "default" : "secondary"}>
+                              {interview.completedAt ? "Completed" : "Scheduled"}
+                            </Badge>
+                          </div>
+                          {interview.meetingLink && (
+                            <a
+                              href={interview.meetingLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-2 inline-block text-xs font-medium text-blue-600 hover:underline"
+                            >
+                              Meeting link
+                            </a>
+                          )}
+                          {interview.notes && <p className="mt-2 text-xs text-slate-600">{interview.notes}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">No interviews assigned yet.</p>
+                  )}
+
+                  <InterviewScheduler applicationId={selected.id} onScheduled={handleInterviewScheduled} />
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Select value={selected.stage} onValueChange={(value) => handleStageUpdate(selected.id, value as Stage)}>

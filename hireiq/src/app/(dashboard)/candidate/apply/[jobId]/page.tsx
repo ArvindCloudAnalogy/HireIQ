@@ -27,6 +27,11 @@ interface JobDetails {
 	};
 }
 
+interface ParsedResumeData {
+	skills?: string[];
+	score?: number | null;
+}
+
 export default function ApplyPage() {
 	const params = useParams();
 	const router = useRouter();
@@ -38,7 +43,14 @@ export default function ApplyPage() {
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
 	const [resumeFile, setResumeFile] = useState<File | null>(null);
+	const [parsing, setParsing] = useState(false);
+	const [parsedData, setParsedData] = useState<ParsedResumeData | null>(null);
 	const [coverLetter, setCoverLetter] = useState("");
+
+	const handleResumeChange = (file: File | null) => {
+		setResumeFile(file);
+		setParsedData(null);
+	};
 
 	const fetchJobDetails = useCallback(async () => {
 		try {
@@ -104,12 +116,13 @@ export default function ApplyPage() {
 			toast.error("Please upload a resume first");
 			return;
 		}
+		const selectedResumeFile = resumeFile;
 
 		setSubmitting(true);
 
 		try {
 			const uploadData = new FormData();
-			uploadData.append("file", resumeFile);
+			uploadData.append("file", selectedResumeFile);
 			uploadData.append("purpose", "resume");
 
 			const uploadResponse = await fetch("/api/upload", {
@@ -147,8 +160,41 @@ export default function ApplyPage() {
 				throw new Error(error.error || error.message || "Failed to submit application");
 			}
 
+			const createdApplication = await response.json();
+
 			setHasApplied(true);
 			toast.success("Application submitted successfully!");
+
+			// Trigger AI parsing in background (don't block submission)
+			void (async () => {
+				try {
+					setParsing(true);
+					toast.info("Analyzing resume with AI...");
+					const parseData = new FormData();
+					parseData.append("file", selectedResumeFile);
+					parseData.append("resumeUrl", uploadPayload.url);
+					parseData.append("jobId", jobId);
+					if (createdApplication?.id) {
+						parseData.append("applicationId", createdApplication.id);
+					}
+
+					const parseResp = await fetch("/api/ai/parse-resume", {
+						method: "POST",
+						body: parseData,
+					});
+					if (parseResp.ok) {
+						const parsed = await parseResp.json();
+						setParsedData(parsed.parsed ?? null);
+						toast.success("AI analysis complete");
+					} else {
+						console.warn("AI parse failed", await parseResp.text());
+					}
+				} catch (err) {
+					console.error("AI parse error", err);
+				} finally {
+					setParsing(false);
+				}
+			})();
 			router.push("/candidate");
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to submit application");
@@ -225,7 +271,13 @@ export default function ApplyPage() {
 							<CardContent>
 								<form onSubmit={handleSubmit} className="space-y-6">
 									{/* Resume Upload */}
-									<ResumeUploader value={resumeFile} onChange={setResumeFile} />
+									<ResumeUploader
+										value={resumeFile}
+										onChange={handleResumeChange}
+										disabled={submitting || parsing || hasApplied}
+										parsing={parsing}
+										parsedData={parsedData}
+									/>
 
 									{/* Cover Letter */}
 									<div>

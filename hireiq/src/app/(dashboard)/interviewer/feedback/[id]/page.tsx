@@ -1,8 +1,12 @@
 import FeedbackForm from "@/components/interviews/FeedbackForm";
 import RoleGuard from "@/components/shared/RoleGuard";
 
-export default function InterviewerFeedbackPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default async function InterviewerFeedbackPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
 
   return (
     <RoleGuard allowedRoles={["INTERVIEWER"]}>

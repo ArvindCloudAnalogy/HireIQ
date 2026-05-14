@@ -14,6 +14,8 @@ interface Application {
 	id: string;
 	stage: "APPLIED" | "SCREENING" | "INTERVIEW" | "OFFER" | "HIRED" | "REJECTED";
 	createdAt: string;
+	aiScore?: number | null;
+	resumeUrl?: string | null;
 	job: {
 		id: string;
 		title: string;

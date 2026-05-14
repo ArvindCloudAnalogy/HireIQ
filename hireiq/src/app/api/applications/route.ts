@@ -20,6 +20,7 @@ const applicationListSelect = {
 	resumeUrl: true,
 	coverLetter: true,
 	aiScore: true,
+	parsedData: true,
 	job: {
 		select: {
 			id: true,
@@ -39,6 +40,26 @@ const applicationListSelect = {
 			id: true,
 			name: true,
 			email: true,
+		},
+	},
+	interviews: {
+		orderBy: {
+			scheduledAt: "desc",
+		},
+		select: {
+			id: true,
+			scheduledAt: true,
+			mode: true,
+			meetingLink: true,
+			notes: true,
+			completedAt: true,
+			interviewer: {
+				select: {
+					id: true,
+					name: true,
+					email: true,
+				},
+			},
 		},
 	},
 } as const;

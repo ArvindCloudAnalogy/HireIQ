@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 			folder,
 			resource_type: resourceType,
 			use_filename: true,
-			unique_filename: false,
+			unique_filename: true,
 			overwrite: false,
 		});
 

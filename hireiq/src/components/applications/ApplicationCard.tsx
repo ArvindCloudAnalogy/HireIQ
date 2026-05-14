@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
-import { Calendar, MapPin, FileText } from "lucide-react";
+import { Calendar, FileText, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ interface ApplicationCardProps {
 		id: string;
 		stage: ApplicationStage;
 		createdAt: string;
+		aiScore?: number | null;
 		score?: number | null;
 		resumeUrl?: string | null;
 		candidate?: { id: string; name?: string | null } | null;
@@ -51,6 +52,7 @@ const stageStyles: Record<ApplicationStage, { label: string; className: string }
 export default function ApplicationCard({ application, href, onClick, onViewResume }: ApplicationCardProps) {
 	const stage = stageStyles[application.stage];
 	const appliedAgo = formatDistanceToNow(new Date(application.createdAt), { addSuffix: true });
+	const score = application.aiScore ?? application.score;
 
 	const content = (
 		<Card
@@ -63,7 +65,7 @@ export default function ApplicationCard({ application, href, onClick, onViewResu
 						<div>
 							<h3 className="text-lg font-semibold text-slate-900">{application.candidate?.name ?? application.job.title}</h3>
 							<p className="text-sm text-slate-500">
-								{application.job.title} • {application.job.postedBy?.name ?? "Unknown employer"}
+								{application.job.title} - {application.job.postedBy?.name ?? "Unknown employer"}
 							</p>
 						</div>
 
@@ -82,7 +84,7 @@ export default function ApplicationCard({ application, href, onClick, onViewResu
 					</div>
 
 					<div className="flex flex-col items-end gap-2">
-						<span className="text-sm text-slate-600">Score: <strong>{application.score ?? "—"}</strong></span>
+						<span className="text-sm text-slate-600">Score: <strong>{score ?? "-"}</strong></span>
 						<Badge className={`${stage.className} border-0`}>{stage.label}</Badge>
 					</div>
 				</div>
@@ -95,8 +97,8 @@ export default function ApplicationCard({ application, href, onClick, onViewResu
 							onViewResume ? (
 								<button
 									className="ml-3 text-sm text-blue-600 underline"
-									onClick={(e) => {
-										e.stopPropagation();
+									onClick={(event) => {
+										event.stopPropagation();
 										if (application.resumeUrl) onViewResume(application.resumeUrl);
 									}}
 								>

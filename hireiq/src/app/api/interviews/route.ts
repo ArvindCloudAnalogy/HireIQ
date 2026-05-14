@@ -25,6 +25,9 @@ export async function GET(request: NextRequest) {
     // Support a helper query to list available interviewers
     const listInterviewers = request.nextUrl.searchParams.get("listInterviewers");
     if (listInterviewers === "1") {
+      const roleCheck = requireRole(session.user, ["HR_MANAGER"]);
+      if (roleCheck) return roleCheck;
+
       const interviewers = await prisma.user.findMany({
         where: { role: "INTERVIEWER" },
         select: { id: true, name: true, email: true },
