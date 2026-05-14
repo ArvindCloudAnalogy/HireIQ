@@ -101,7 +101,7 @@ export default function InterviewerDashboard() {
 							<div className="flex items-center justify-between border-l-2 border-slate-200 py-2 pl-4">
 								<div>
 									<p className="font-medium text-slate-900">No scheduled interviews</p>
-									<p className="text-sm text-slate-500">You'll be notified when interviews are scheduled</p>
+									<p className="text-sm text-slate-500">You&apos;ll be notified when interviews are scheduled</p>
 								</div>
 							</div>
 						</div>

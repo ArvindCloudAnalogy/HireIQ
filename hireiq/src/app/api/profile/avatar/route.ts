@@ -2,6 +2,8 @@ import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { authOptions } from "@/lib/auth";
+import { validateCsrfRequest } from "@/lib/csrf";
+import logger from "@/lib/logger";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 import { prisma } from "@/lib/db";
 
@@ -11,6 +13,12 @@ const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 export async function POST(request: NextRequest) {
+	// Validate CSRF token for this unsafe method
+	const csrfError = await validateCsrfRequest(request);
+	if (csrfError) {
+		return csrfError;
+	}
+
 	const session = await getServerSession(authOptions);
 
 	if (!session?.user?.id) {
@@ -69,7 +77,7 @@ export async function POST(request: NextRequest) {
 			},
 		});
 	} catch (error) {
-		console.error("Profile image upload failed:", error);
+		logger.error({ err: error }, "Profile image upload failed");
 		return NextResponse.json(
 			{ error: error instanceof Error ? error.message : "Profile image upload failed" },
 			{ status: 500 }

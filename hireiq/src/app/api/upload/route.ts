@@ -2,6 +2,8 @@ import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { authOptions } from "@/lib/auth";
+import { validateCsrfRequest } from "@/lib/csrf";
+import logger from "@/lib/logger";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
@@ -14,6 +16,12 @@ function isSupportedResumeUpload(file: File) {
 }
 
 export async function POST(request: NextRequest) {
+	// Validate CSRF token for this unsafe method
+	const csrfError = await validateCsrfRequest(request);
+	if (csrfError) {
+		return csrfError;
+	}
+
 	try {
 		const session = await getServerSession(authOptions);
 
@@ -59,7 +67,7 @@ export async function POST(request: NextRequest) {
 			originalFilename: file.name,
 		});
 	} catch (error) {
-		console.error("Cloudinary upload failed:", error);
+		logger.error({ err: error }, "Cloudinary upload failed");
 		return NextResponse.json(
 			{ error: error instanceof Error ? error.message : "Upload failed" },
 			{ status: 500 }

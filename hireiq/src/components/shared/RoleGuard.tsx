@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
@@ -12,7 +12,8 @@ interface RoleGuardProps {
 export default function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
 	const { data: session, status } = useSession();
 	const router = useRouter();
-	const [isAuthorized, setIsAuthorized] = useState(false);
+	const userRole = session?.user?.role;
+	const isAuthorized = status !== "loading" && !!session && !!userRole && allowedRoles.includes(userRole);
 
 	useEffect(() => {
 		if (status === "loading") return;
@@ -32,8 +33,6 @@ export default function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
 			router.replace(roleRoutes[userRole] || "/login");
 			return;
 		}
-
-		setIsAuthorized(true);
 	}, [allowedRoles, router, session, status]);
 
 	if (status === "loading") {

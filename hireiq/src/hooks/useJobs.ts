@@ -54,9 +54,8 @@ export function useJobs(options: UseJobsOptions = {}) {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const fetchJobs = useCallback(async (pageNum = 1, searchQuery = "") => {
+	const runFetchJobs = useCallback(async (pageNum = 1, searchQuery = "") => {
 		try {
-			setLoading(true);
 			setError(null);
 
 			const params = new URLSearchParams();
@@ -81,11 +80,17 @@ export function useJobs(options: UseJobsOptions = {}) {
 		}
 	}, []);
 
+	const fetchJobs = useCallback(async (pageNum = 1, searchQuery = "") => {
+		setLoading(true);
+		await runFetchJobs(pageNum, searchQuery);
+	}, [runFetchJobs]);
+
 	useEffect(() => {
 		if (autoFetch) {
-			fetchJobs(page, search);
+			// eslint-disable-next-line react-hooks/set-state-in-effect
+			void runFetchJobs(page, search);
 		}
-	}, [page, search, fetchJobs, autoFetch]);
+	}, [page, search, runFetchJobs, autoFetch]);
 
 	const createJob = useCallback(async (jobData: Partial<JobData>) => {
 		try {

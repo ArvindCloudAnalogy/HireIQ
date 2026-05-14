@@ -7,20 +7,14 @@ import {
 	Briefcase,
 	CheckCircle,
 	Clock,
-	FileText,
-	MapPin,
-	Search,
-	Filter,
+	FileText,	
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import RoleGuard from "@/components/shared/RoleGuard";
 import JobList from "@/components/jobs/JobList";
-import { useHistoryRestore } from "@/hooks/useHistoryRestore";
 
 interface ApplicationStats {
 	total: number;
@@ -41,37 +35,37 @@ export default function CandidateDashboard() {
 		offer: 0,
 		rejected: 0,
 	});
-	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		fetchApplicationStats();
-	}, []);
+		let isActive = true;
 
-	useHistoryRestore(() => {
-		setLoading(true);
-		fetchApplicationStats();
-	}, []);
+		void (async () => {
+			try {
+				const response = await fetch("/api/applications/stats");
+				if (!response.ok) {
+					console.error("Failed to fetch stats:", response.status);
+					return;
+				}
 
-	const fetchApplicationStats = async () => {
-		try {
-			const response = await fetch("/api/applications/stats");
-			if (!response.ok) {
-				console.error("Failed to fetch stats:", response.status);
-				return;
+				const contentType = response.headers.get("content-type");
+				if (!contentType?.includes("application/json")) {
+					console.error("Invalid response type:", contentType);
+					return;
+				}
+
+				const data = await response.json();
+				if (isActive) {
+					setStats(data);
+				}
+			} catch (error) {
+				console.error("Failed to fetch stats:", error);
 			}
-			const contentType = response.headers.get("content-type");
-			if (!contentType?.includes("application/json")) {
-				console.error("Invalid response type:", contentType);
-				return;
-			}
-			const data = await response.json();
-			setStats(data);
-		} catch (error) {
-			console.error("Failed to fetch stats:", error);
-		} finally {
-			setLoading(false);
-		}
-	};
+		})();
+
+		return () => {
+			isActive = false;
+		};
+	}, []);
 
 	return (
 		<RoleGuard allowedRoles={["CANDIDATE"]}>

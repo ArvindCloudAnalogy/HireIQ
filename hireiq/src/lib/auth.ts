@@ -8,9 +8,21 @@ import { compare } from "bcryptjs";
 import type { PrismaClient as NextAuthPrismaClient } from "@prisma/client";
 import type { Adapter, AdapterUser } from "next-auth/adapters";
 import { z } from "zod";
-
 import { prisma } from "@/lib/db";
+import {
+	checkLoginRateLimit,
+	getLoginLockoutState,
+	recordLoginAttempt,
+} from "@/lib/ratelimit";
+import logger from "@/lib/logger";
 import type { Role } from "@/generated/prisma/enums";
+
+if (!process.env.NEXTAUTH_SECRET) {
+	throw new Error(
+		"NEXTAUTH_SECRET environment variable is not set. " +
+		"Please set NEXTAUTH_SECRET in your .env.local file for secure session management."
+	);
+}
 
 type AuthUser = {
 	id: string;
@@ -34,6 +46,8 @@ const credentialSchema = z.object({
 	email: z.string().trim().email(),
 	password: z.string().min(1),
 });
+
+const DUMMY_HASH = "$2a$10$dummyhashtopreventtimingattack0000005454554500000000000000";
 
 function mapAdapterUser(user: AdapterUser & { avatarUrl?: string | null }) {
 	const { image, avatarUrl, ...rest } = user;
@@ -72,7 +86,7 @@ const adapter: Adapter = {
 	async createUser(user: AdapterUser) {
 		const mappedUser = mapAdapterUser(user);
 		const name = mappedUser.name ?? mappedUser.email ?? "User";
-		const email = mappedUser.email ?? "";
+		const email = (mappedUser.email ?? "").toLowerCase().trim();
 
 		return toAdapterUser(await prisma.user.create({
 			data: {
@@ -111,10 +125,12 @@ export const authOptions: NextAuthOptions = {
 	adapter,
 	session: {
 		strategy: "jwt",
-		maxAge: 1 * 24 * 60 * 60,// one day in seconds
+		maxAge: 7 * 24 * 60 * 60, // 7 days - hard limit for session lifetime
+		updateAge: 8 * 60 * 60, // 8 hour - refresh token on each request if older than this
 	},
 	pages: {
 		signIn: "/login",
+		error: "/login",
 	},
 	providers: [
 		...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -139,38 +155,77 @@ export const authOptions: NextAuthOptions = {
 				email: { label: "Email", type: "email" },
 				password: { label: "Password", type: "password" },
 			},
-			async authorize(credentials) {
+			async authorize(credentials, req) {
 				const parsed = credentialSchema.safeParse(credentials);
 
 				if (!parsed.success) {
 					return null;
 				}
 
-				const { email, password } = parsed.data;
+				const email = parsed.data.email.trim().toLowerCase();
+				const { password } = parsed.data;
 
-				const user = await prisma.user.findUnique({
-					where: {
-						email: email.toLowerCase(),
-					},
-					select: {
-						id: true,
-						name: true,
-						email: true,
-						password: true,
-						role: true,
-						avatarUrl: true,
-					},
-				});
+				if (!email) {
+					return null;
+				}
+
+				const lockoutState = await getLoginLockoutState(email);
+
+				if (lockoutState.locked) {
+					logger.warn({ email, lockedUntil: lockoutState.lockedUntil }, "Account is locked due to repeated login failures");
+					throw new Error("ACCOUNT_LOCKED");
+				}
+
+				const rateLimitResult = await checkLoginRateLimit(email, req?.headers);
+
+				if (!rateLimitResult.success) {
+					logger.warn({ email }, "Login rate limit exceeded");
+					throw new Error("RATE_LIMIT_EXCEEDED");
+				}
+
+				let user;
+
+				try {
+					user = await prisma.user.findFirst({
+						where: {
+							email,
+						},
+						select: {
+							id: true,
+							name: true,
+							email: true,
+							password: true,
+							role: true,
+							avatarUrl: true,
+						},
+					});
+				} catch (error) {
+					logger.error({ err: error }, "Credentials auth lookup failed");
+					return null;
+				}
 
 				if (!user?.password) {
+					// Run a dummy bcrypt compare to mitigate timing attacks that
+					// reveal whether an account exists.
+					await compare(password, DUMMY_HASH);
+					await recordLoginAttempt(email, false, req?.headers);
 					return null;
 				}
 
 				const isPasswordValid = await compare(password, user.password);
 
 				if (!isPasswordValid) {
+					const attemptState = await recordLoginAttempt(email, false, req?.headers);
+
+					if (attemptState.locked) {
+						logger.warn({ email, lockedUntil: attemptState.lockedUntil }, "Account locked after repeated login failures");
+						throw new Error("ACCOUNT_LOCKED");
+					}
+
 					return null;
 				}
+
+				await recordLoginAttempt(email, true, req?.headers);
 
 				return {
 					id: user.id,
@@ -202,10 +257,27 @@ export const authOptions: NextAuthOptions = {
 
 				token.sub = authUser.id;
 				token.id = authUser.id;
-				token.role = authUser.role ?? dbUser?.role ?? "CANDIDATE";
+				token.role = authUser.role ?? dbUser?.role;
 				token.avatarUrl = authUser.avatarUrl ?? authUser.image ?? dbUser?.avatarUrl ?? null;
 				token.name = authUser.name ?? dbUser?.name ?? authUser.email?.split("@")[0] ?? "User";
 				token.email = authUser.email ?? dbUser?.email ?? "";
+			} else {
+				
+				const userId = token.id ?? token.sub;
+				if (userId) {
+					const dbUser = await prisma.user.findUnique({
+						where: {
+							id: String(userId),
+						},
+						select: {
+							role: true,
+						},
+					});
+
+					if (dbUser) {
+						token.role = dbUser.role;
+					}
+				}
 			}
 
 			if (trigger === "update" && session?.user) {
@@ -219,7 +291,7 @@ export const authOptions: NextAuthOptions = {
 		async session({ session, token }) {
 			if (session.user) {
 				session.user.id = token.id ?? token.sub ?? "";
-				session.user.role = (token.role ?? "CANDIDATE") as Role;
+				session.user.role = token.role ?? session.user.role;
 				session.user.avatarUrl = token.avatarUrl ?? null;
 				session.user.image = token.avatarUrl ?? null;
 				session.user.name = token.name ?? session.user.name;
@@ -229,7 +301,7 @@ export const authOptions: NextAuthOptions = {
 			return session;
 		},
 	},
-	secret: process.env.NEXTAUTH_SECRET,
+	secret: process.env.NEXTAUTH_SECRET!,
 };
 
 export default NextAuth(authOptions);

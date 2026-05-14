@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -9,7 +10,7 @@ import {
 	Calendar,
 	Users,
 	ArrowLeft,
-	DollarSign,
+	Banknote,
 	Loader2,
 } from "lucide-react";
 
@@ -25,6 +26,31 @@ export default function JobDetailPage() {
 	const { id } = useParams();
 	const { data: session } = useSession();
 	const { job, loading, error } = useJob(id as string);
+	const [hasApplied, setHasApplied] = useState(false);
+
+	useEffect(() => {
+		if (session?.user?.role !== "CANDIDATE") {
+			return;
+		}
+
+		const fetchApplicationStatus = async () => {
+			try {
+				const response = await fetch("/api/applications");
+				if (!response.ok) {
+					return;
+				}
+
+				const applications = await response.json();
+				setHasApplied(applications.some((application: { job: { id: string } }) => application.job.id === id));
+			} catch (error) {
+				console.error("Failed to fetch application status:", error);
+			}
+		};
+
+		void fetchApplicationStatus();
+	}, [id, session?.user?.role]);
+
+
 
 	if (loading) {
 		return (
@@ -65,11 +91,11 @@ export default function JobDetailPage() {
 
 	const salaryRange =
 		job.salaryMin && job.salaryMax
-			? `$${job.salaryMin.toLocaleString()} - $${job.salaryMax.toLocaleString()}`
+			? `₹${job.salaryMin.toLocaleString()} - ₹${job.salaryMax.toLocaleString()}`
 			: job.salaryMin
-				? `$${job.salaryMin.toLocaleString()}+`
+				? `₹${job.salaryMin.toLocaleString()}+`
 				: job.salaryMax
-					? `Up to $${job.salaryMax.toLocaleString()}`
+					? `Up to ₹${job.salaryMax.toLocaleString()}`
 					: null;
 
 	const deadline = job.applicationDeadline
@@ -77,6 +103,14 @@ export default function JobDetailPage() {
 		: null;
 
 	const isDeadlinePassed = deadline && deadline < new Date();
+	const buttonLabel =
+		session?.user?.role !== "CANDIDATE"
+			? "Sign in as Candidate to Apply"
+			: hasApplied
+				? "Applied"
+				: isDeadlinePassed
+					? "Application Closed"
+					: "Apply Now";
 
 	const applicantCount = job._count?.applications || 0;
 
@@ -119,14 +153,16 @@ export default function JobDetailPage() {
 
 									{salaryRange && (
 										<div className="flex items-center gap-2 text-slate-600">
-											<DollarSign className="h-5 w-5 text-slate-400" />
+											<Banknote className="h-5 w-5 text-slate-400" />
 											<span>{salaryRange}</span>
 										</div>
 									)}
 
 									<div className="flex items-center gap-2 text-slate-600">
 										<Briefcase className="h-5 w-5 text-slate-400" />
-										<span>{applicantCount} applicant(s)</span>
+										<span>
+											{applicantCount} applicant{applicantCount !== 1 ? "s" : ""}
+										</span>
 									</div>
 
 									{deadline && (
@@ -197,24 +233,20 @@ export default function JobDetailPage() {
 								</p>
 
 								{session?.user ? (
-									<Link
-										href={
-											session.user.role === "CANDIDATE"
-												? `/candidate/apply/${job.id}`
-												: "#"
-										}
-									>
-										<Button
-											size="lg"
-											disabled={isDeadlinePassed || session.user.role !== "CANDIDATE"}
-										>
-											{session.user.role === "CANDIDATE"
-												? isDeadlinePassed
-													? "Application Closed"
-													: "Apply Now"
-												: "Sign in as Candidate to Apply"}
+									session.user.role === "CANDIDATE" && !hasApplied && !isDeadlinePassed ? (
+										<Link href={`/candidate/apply/${job.id}`}>
+											<Button
+												size="lg"
+												disabled={isDeadlinePassed || session.user.role !== "CANDIDATE" || hasApplied}
+											>
+												{buttonLabel}
+											</Button>
+										</Link>
+									) : (
+										<Button size="lg" disabled>
+											{buttonLabel}
 										</Button>
-									</Link>
+									)
 								) : (
 									<Link href="/login">
 										<Button size="lg">

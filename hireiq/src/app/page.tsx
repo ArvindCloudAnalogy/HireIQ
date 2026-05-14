@@ -3,19 +3,17 @@ import Image from "next/image";
 import { getServerSession } from "next-auth";
 import {
   ArrowRight,
-  CheckCircle2,
-  Zap,
+  CheckCircle2, 
   Users,
   TrendingUp,
   Globe,
-  Lock,
   Award,
   MessageSquare,
   Target,
   Briefcase,
   Star,
   MapPin,
-  DollarSign,
+  Banknote,
   Sparkles,
 } from "lucide-react";
 
@@ -40,28 +38,38 @@ export default async function LandingPage() {
   const session = await getServerSession(authOptions);
   const dashboardLink = getDashboardLink(session?.user?.role);
 
+  type FeaturedJob = {
+    id: string;
+    title: string;
+    postedBy: { name: string };
+    location?: string;
+    salaryMin?: number | null;
+    salaryMax?: number | null;
+    isRemote?: boolean;
+  };
+
   // Fetch jobs from API
-  let jobs: any[] = [];
+  let jobs: FeaturedJob[] = [];
   try {
-    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
     const response = await fetch(`${baseUrl}/api/jobs?page=1`, {
       next: { revalidate: 3600 }, // Revalidate every hour
     });
     if (response.ok) {
-      const data = await response.json();
+      const data = (await response.json()) as { data?: FeaturedJob[] };
       jobs = data.data || [];
     }
   } catch (error) {
-    console.error('Failed to fetch jobs:', error);
+    console.error("Failed to fetch jobs:", error);
   }
 
   // Format salary
   const formatSalary = (min?: number | null, max?: number | null) => {
-    if (!min && !max) return 'Competitive';
-    if (min && max) return `$${(min / 1000).toFixed(0)}k - $${(max / 1000).toFixed(0)}k`;
-    if (min) return `$${(min / 1000).toFixed(0)}k+`;
-    if (max) return `Up to $${(max / 1000).toFixed(0)}k`;
-    return 'Competitive';
+    if (!min && !max) return "Competitive";
+    if (min && max) return `₹${(min / 1000).toFixed(0)}k - ₹${(max / 1000).toFixed(0)}k`;
+    if (min) return `₹${(min / 1000).toFixed(0)}k+`;
+    if (max) return `Up to ₹${(max / 1000).toFixed(0)}k`;
+    return "Competitive";
   };
 
   return (
@@ -175,7 +183,7 @@ export default async function LandingPage() {
                 Complete Recruitment Solutions
               </h2>
               <p className="text-lg text-slate-700 max-w-2xl mx-auto font-medium">
-                Everything you need to succeed, whether you're hiring or being hired
+                Everything you need to succeed, whether you&apos;re hiring or being hired
               </p>
             </div>
 
@@ -319,7 +327,7 @@ export default async function LandingPage() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
               {(jobs.length > 0 ? jobs : [
                 {
-                  id: '1',
+                  id: "1",
                   title: "Senior Product Designer",
                   postedBy: { name: "TechVision Inc" },
                   location: "San Francisco, CA",
@@ -328,7 +336,7 @@ export default async function LandingPage() {
                   isRemote: false,
                 },
                 {
-                  id: '2',
+                  id: "2",
                   title: "Full Stack Developer",
                   postedBy: { name: "CloudScale AI" },
                   location: "New York, NY",
@@ -337,7 +345,7 @@ export default async function LandingPage() {
                   isRemote: false,
                 },
                 {
-                  id: '3',
+                  id: "3",
                   title: "Data Scientist",
                   postedBy: { name: "Analytics Pro" },
                   location: "Remote",
@@ -345,7 +353,7 @@ export default async function LandingPage() {
                   salaryMax: 150000,
                   isRemote: true,
                 },
-              ]).map((job: any) => (
+              ] satisfies FeaturedJob[]).map((job: FeaturedJob) => (
                 <div key={job.id} className="p-6 bg-white rounded-xl border border-slate-200 hover:border-cyan-300 hover:shadow-lg transition-all">
                   <div className="flex items-start justify-between mb-4">
                     <div>
@@ -361,7 +369,7 @@ export default async function LandingPage() {
                       <span>{job.location || 'Location TBD'}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <DollarSign className="size-4 text-cyan-600" />
+                      <Banknote className="size-4 text-cyan-600" />
                       <span>{formatSalary(job.salaryMin, job.salaryMax)}</span>
                     </div>
                     <div className="flex items-center gap-2">
