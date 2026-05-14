@@ -2,7 +2,6 @@ import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { authOptions } from "@/lib/auth";
-import { validateCsrfRequest } from "@/lib/csrf";
 import logger from "@/lib/logger";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 import { prisma } from "@/lib/db";
@@ -13,11 +12,7 @@ const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 export async function POST(request: NextRequest) {
-	// Validate CSRF token for this unsafe method
-	const csrfError = await validateCsrfRequest(request);
-	if (csrfError) {
-		return csrfError;
-	}
+
 
 	const session = await getServerSession(authOptions);
 

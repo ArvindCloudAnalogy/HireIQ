@@ -26,7 +26,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 					router.replace(pathname);
 				}
 			} catch (err) {
-				// best-effort: ignore errors
+				// best-effort: ignore errors; log for debugging
+				console.warn(err);
 			}
 		};
 

@@ -1,9 +1,15 @@
-import React from 'react'
+import FeedbackForm from "@/components/interviews/FeedbackForm";
+import RoleGuard from "@/components/shared/RoleGuard";
 
-const page = () => {
+export default function InterviewerFeedbackPage({ params }: { params: { id: string } }) {
+  const { id } = params;
+
   return (
-    <div>page</div>
-  )
+    <RoleGuard allowedRoles={["INTERVIEWER"]}>
+      <div className="p-6">
+        <h1 className="text-2xl font-semibold mb-4">Submit Interview Feedback</h1>
+        <FeedbackForm interviewId={id} />
+      </div>
+    </RoleGuard>
+  );
 }
-
-export default page

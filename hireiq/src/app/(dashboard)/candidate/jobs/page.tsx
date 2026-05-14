@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Briefcase, MapPin, Banknote, Star, Loader2 } from "lucide-react";
 
@@ -26,7 +25,6 @@ interface Job {
 }
 
 export default function CandidateJobsPage() {
-	const { data: session } = useSession();
 	const [jobs, setJobs] = useState<Job[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);

@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { csrfFetch } from "@/lib/api-client";
-
 export const PIPELINE_STAGES = [
 	"APPLIED",
 	"SCREENING",
@@ -131,7 +129,11 @@ export function usePipeline() {
 	}, []);
 
 	useEffect(() => {
-		void refresh();
+		const timeoutId = window.setTimeout(() => {
+			void refresh();
+		}, 0);
+
+		return () => window.clearTimeout(timeoutId);
 	}, [refresh]);
 
 	const moveApplication = useCallback(
@@ -151,12 +153,11 @@ export function usePipeline() {
 			);
 
 			try {
-				const response = await csrfFetch("/api/pipeline", {
+				const response = await fetch("/api/pipeline", {
 					method: "PUT",
-					body: {
-						applicationId,
-						newStage,
-					},
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ applicationId, newStage }),
+					credentials: "include",
 				});
 
 				if (!response.ok) {

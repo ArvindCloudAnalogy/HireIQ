@@ -75,7 +75,7 @@ export default function InterviewsPage() {
 
 	useHistoryRestore(() => {
 		void fetchInterviews();
-	}, [fetchInterviews]);
+	});
 
 	const getModeIcon = (mode: string) => {
 		switch (mode) {

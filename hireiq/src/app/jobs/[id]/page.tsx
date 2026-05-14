@@ -8,7 +8,6 @@ import {
 	MapPin,
 	Briefcase,
 	Calendar,
-	Users,
 	ArrowLeft,
 	Banknote,
 	Loader2,

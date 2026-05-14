@@ -55,13 +55,17 @@ export default function ApplicationsPage() {
 			return;
 		}
 
-		// eslint-disable-next-line react-hooks/set-state-in-effect
-		void fetchApplications();
+    
+		void (async () => {
+			await fetchApplications();
+		})();
 	}, [session, router]);
 
 	useHistoryRestore(() => {
-		void fetchApplications();
-	}, [fetchApplications]);
+		void (async () => {
+			await fetchApplications();
+		})();
+	});
 
 	const filteredApplications = filter === "ALL" ? applications : applications.filter((app) => app.stage === filter);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,10 +38,11 @@ export default function JobForm({ job, onSubmit }: JobFormProps) {
 	const router = useRouter();
 	const [loading, setLoading] = useState(false);
 	const [skillInput, setSkillInput] = useState("");
+	const [skillsState, setSkillsState] = useState<string[]>(job?.skills || []);
+	const skills: string[] = skillsState;
 	const {
 		register,
 		handleSubmit,
-		watch,
 		setValue,
 		formState: { errors },
 	} = useForm<JobFormData>({
@@ -59,20 +60,19 @@ export default function JobForm({ job, onSubmit }: JobFormProps) {
 		},
 	});
 
-	const skills = watch("skills");
-	const isRemote = watch("isRemote");
-
 	const addSkill = () => {
 		if (skillInput.trim()) {
-			const newSkills = [...skills, skillInput.trim()];
+			const newSkills = [...skillsState, skillInput.trim()];
 			setValue("skills", newSkills);
+			setSkillsState(newSkills);
 			setSkillInput("");
 		}
 	};
 
 	const removeSkill = (index: number) => {
-		const newSkills = skills.filter((_, i) => i !== index);
+		const newSkills = skillsState.filter((_, i) => i !== index);
 		setValue("skills", newSkills);
+		setSkillsState(newSkills);
 	};
 
 	const onSubmitForm = async (data: JobFormData) => {

@@ -39,6 +39,11 @@ export function ResumeUploader({ value, onChange, disabled = false }: ResumeUplo
 		};
 	}, [previewUrl]);
 
+
+
+
+
+
 	const selectFile = (file: File) => {
 		const validationError = validateResumeFile(file);
 
@@ -148,12 +153,19 @@ export function ResumeUploader({ value, onChange, disabled = false }: ResumeUplo
 								<X size={16} />
 							</Button>
 						</div>
+						<div className="flex items-center gap-3">
+							<a
+								href={previewUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								onClick={(e) => e.stopPropagation()}
+								className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+							>
+								Preview Resume
+							</a>
 
-						{previewUrl && (
-							<div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-								<iframe title="Resume preview" src={previewUrl} className="h-80 w-full" />
-							</div>
-						)}
+							<p className="text-xs text-slate-500">Make sure to remove it before submitting if you don&#39;t want to upload.</p>
+						</div>
 					</div>
 				) : (
 					<div className="flex flex-col items-center justify-center gap-3 text-center">

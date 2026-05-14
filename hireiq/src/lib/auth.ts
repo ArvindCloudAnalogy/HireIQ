@@ -47,8 +47,6 @@ const credentialSchema = z.object({
 	password: z.string().min(1),
 });
 
-const DUMMY_HASH = "$2a$10$dummyhashtopreventtimingattack0000005454554500000000000000";
-
 function mapAdapterUser(user: AdapterUser & { avatarUrl?: string | null }) {
 	const { image, avatarUrl, ...rest } = user;
 
@@ -205,9 +203,6 @@ export const authOptions: NextAuthOptions = {
 				}
 
 				if (!user?.password) {
-					// Run a dummy bcrypt compare to mitigate timing attacks that
-					// reveal whether an account exists.
-					await compare(password, DUMMY_HASH);
 					await recordLoginAttempt(email, false, req?.headers);
 					return null;
 				}

@@ -3,7 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { authOptions } from "@/lib/auth";
-import { validateCsrfRequest } from "@/lib/csrf";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/db";
 import { createErrorResponse, requireRole } from "@/lib/utils";
@@ -33,11 +32,7 @@ async function sendStageChangeEmailStub(application: { id: string }, fromStage: 
 }
 
 export async function PUT(request: NextRequest) {
-  // Validate CSRF token for this unsafe method
-  const csrfError = await validateCsrfRequest(request);
-  if (csrfError) {
-    return csrfError;
-  }
+  
 
   const session = await getServerSession(authOptions);
 

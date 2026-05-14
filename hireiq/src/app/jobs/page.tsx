@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useSession } from "next-auth/react";
+// Link not used
 import { Briefcase, MapPin, Banknote, Star, Loader } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
