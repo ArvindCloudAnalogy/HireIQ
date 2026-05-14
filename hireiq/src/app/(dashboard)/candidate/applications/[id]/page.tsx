@@ -93,7 +93,7 @@ export default function ApplicationDetailPage() {
 			setLoading(true);
 			return fetchApplication();
 		});
-	}, [fetchApplication, session?.user?.id]);
+	});
 
 	if (loading) {
 		return (

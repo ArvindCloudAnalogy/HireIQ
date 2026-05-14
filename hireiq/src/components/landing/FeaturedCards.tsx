@@ -5,9 +5,8 @@ import {
     ClipboardList,
     FileSearch,
     Globe2,
-    Search,
     Bell,
-    CheckSquare,
+    
     Users,
 
 } from "lucide-react";

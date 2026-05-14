@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export function useHistoryRestore(callback: () => void, dependencies: unknown[] = []) {
+export function useHistoryRestore(callback: () => void) {
 	const callbackRef = useRef(callback);
 
 	useEffect(() => {
@@ -31,5 +31,5 @@ export function useHistoryRestore(callback: () => void, dependencies: unknown[] 
 		return () => {
 			window.removeEventListener("pageshow", handlePageShow);
 		};
-	}, dependencies);
+	}, []);
 }

@@ -163,9 +163,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 							<Button
 								variant="ghost"
 								asChild
-								className="rounded-lg px-4 text-slate-700 hover:text-cyan-700"
+								className="rounded-lg px-4 text-slate-700 hover:text-cyan-700 font-bold"
 							>
-								<Link href="/login">Login</Link>
+								<Link href="/login">Sign in</Link>
 							</Button>
 							<Button asChild className="rounded-lg bg-cyan-600 px-4 text-white hover:bg-cyan-700">
 								<Link href="/signup">Get Started</Link>

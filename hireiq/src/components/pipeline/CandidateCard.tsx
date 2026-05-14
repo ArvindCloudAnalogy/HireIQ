@@ -48,36 +48,37 @@ function CandidateCardContent({ application, disabled }: Omit<CandidateCardProps
 	return (
 		<Card
 			className={cn(
-				"border-slate-200/80 bg-white/95 shadow-sm transition-transform transition-shadow duration-200",
-				"hover:-translate-y-0.5 hover:shadow-lg",
+				"overflow-hidden border-slate-200/80 bg-white shadow-[0_14px_28px_-22px_rgba(15,23,42,0.45)] transition-all duration-200",
+				"hover:-translate-y-0.5 hover:shadow-[0_22px_38px_-24px_rgba(15,23,42,0.5)]",
 				disabled && "opacity-70"
 			)}
 		>
-			<CardContent className="p-4">
+			<div className={cn("h-1", stageMeta.accent)} />
+			<CardContent className="p-3.5">
 				<div className="flex items-start gap-3">
-					<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-slate-900 to-slate-600 text-sm font-semibold text-white shadow-sm">
+					<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-slate-900 via-slate-800 to-slate-600 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 ring-1 ring-white/60">
 						{getInitials(application.candidate?.name)}
 					</div>
 
-					<div className="min-w-0 flex-1 space-y-3">
+					<div className="min-w-0 flex-1 space-y-2.5">
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0">
-								<p className="truncate text-sm font-semibold text-slate-900">
+								<p className="truncate text-[15px] font-semibold leading-5 text-slate-950">
 									{application.candidate?.name || "Candidate"}
 								</p>
-								<p className="truncate text-xs font-medium text-slate-500">
+								<p className="truncate text-[13px] font-medium text-slate-500">
 									{application.job?.title || "Open role"}
 								</p>
 							</div>
 
-							<Badge className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", getScoreTone(application.aiScore))}>
+							<Badge className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm", getScoreTone(application.aiScore))}>
 								<Sparkles className="mr-1 h-3 w-3" />
 								{score}
 							</Badge>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-							<span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium", stageMeta.badge)}>
+						<div className="flex flex-wrap items-center gap-2 text-[12px] text-slate-500">
+							<span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium", stageMeta.badge)}>
 								{stageMeta.label}
 							</span>
 							<span className="inline-flex items-center gap-1">
@@ -86,12 +87,12 @@ function CandidateCardContent({ application, disabled }: Omit<CandidateCardProps
 							</span>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+						<div className="grid gap-2 border-t border-slate-100 pt-2.5 text-[12px] text-slate-500 sm:grid-cols-2">
 							<span className="inline-flex items-center gap-1">
 								<Briefcase className="h-3.5 w-3.5" />
 								{application.job?.title || "Open role"}
 							</span>
-							<span className="inline-flex items-center gap-1">
+							<span className="inline-flex items-center gap-1 sm:justify-end">
 								<MapPin className="h-3.5 w-3.5" />
 								{location}
 							</span>

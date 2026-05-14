@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { Mail, Loader2, Upload, User } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -28,7 +28,7 @@ export default function ProfileEditor() {
     const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "", confirmNewPassword: "" });
     const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null);
 
-    const fetchProfile = async () => {
+    const fetchProfile = useCallback(async () => {
         try {
             const response = await fetch("/api/profile");
             if (!response.ok) {
@@ -44,16 +44,19 @@ export default function ProfileEditor() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        void fetchProfile();
+        const run = async () => {
+            await fetchProfile();
+        };
+
+        void run();
     }, [fetchProfile]);
 
     useHistoryRestore(() => {
         void fetchProfile();
-    }, [fetchProfile]);
+    });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -74,6 +77,7 @@ export default function ProfileEditor() {
             });
             toast.success("Profile updated successfully");
         } catch (err) {
+            console.error(err);
             toast.error("Failed to update profile");
         } finally {
             setUpdating(false);

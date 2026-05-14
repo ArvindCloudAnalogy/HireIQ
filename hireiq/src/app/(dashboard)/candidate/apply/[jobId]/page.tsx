@@ -95,7 +95,7 @@ export default function ApplyPage() {
 		setLoading(true);
 		fetchJobDetails();
 		fetchApplicationStatus();
-	}, [fetchApplicationStatus, fetchJobDetails, session?.user?.id]);
+	});
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();

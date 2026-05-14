@@ -8,7 +8,6 @@ import {
 	FileText,
 	LayoutGrid,
 	Settings,
-	Menu,
 	ClipboardList,
 	Calendar,
 } from "lucide-react";

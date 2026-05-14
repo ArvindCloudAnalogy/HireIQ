@@ -2,7 +2,6 @@ import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { authOptions } from "@/lib/auth";
-import { validateCsrfRequest } from "@/lib/csrf";
 import logger from "@/lib/logger";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 
@@ -16,11 +15,7 @@ function isSupportedResumeUpload(file: File) {
 }
 
 export async function POST(request: NextRequest) {
-	// Validate CSRF token for this unsafe method
-	const csrfError = await validateCsrfRequest(request);
-	if (csrfError) {
-		return csrfError;
-	}
+
 
 	try {
 		const session = await getServerSession(authOptions);
