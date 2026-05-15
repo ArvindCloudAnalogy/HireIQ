@@ -5,7 +5,6 @@ import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { compare } from "bcryptjs";
-import type { PrismaClient as NextAuthPrismaClient } from "@prisma/client";
 import type { Adapter, AdapterUser } from "next-auth/adapters";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -77,7 +76,9 @@ function toAdapterUser(user: {
 	};
 }
 
-const baseAdapter = PrismaAdapter(prisma as unknown as NextAuthPrismaClient) as Adapter;
+const baseAdapter = PrismaAdapter(
+	prisma as unknown as Parameters<typeof PrismaAdapter>[0]
+) as Adapter;
 
 const adapter: Adapter = {
 	...baseAdapter,
