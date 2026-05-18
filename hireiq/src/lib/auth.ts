@@ -300,4 +300,13 @@ export const authOptions: NextAuthOptions = {
 	secret: process.env.NEXTAUTH_SECRET!,
 };
 
+// Log which providers are enabled (non-sensitive) to help debugging in production
+const enabledProviders = [
+	...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? ["google"] : []),
+	...(process.env.GITHUB_ID && process.env.GITHUB_SECRET ? ["github"] : []),
+	"credentials",
+];
+
+logger.info({ providers: enabledProviders }, "Auth providers configured");
+
 export default NextAuth(authOptions);

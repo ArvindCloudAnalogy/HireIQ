@@ -35,6 +35,9 @@ function validateCORS(request: NextRequest): NextResponse | null {
 
   const allowedList = Array.from(allowedOrigins);
 
+  // Log the configured allowlist for debugging (non-sensitive)
+  logger.info({ allowedList }, "CORS allowlist configured");
+
   // For preflight, echo back the request origin when allowed, otherwise use the first configured origin
   if (isOptionsRequest) {
     const allow = origin && allowedList.includes(origin) ? origin : allowedList[0];
