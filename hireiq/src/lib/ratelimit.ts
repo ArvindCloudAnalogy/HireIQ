@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 
 type HeaderBag = Record<string, string | string[] | undefined> | undefined | null;
 
-const LOGIN_FAILURE_LOCK_THRESHOLD = 10;
+const LOGIN_FAILURE_LOCK_THRESHOLD = 100;
 const LOGIN_FAILURE_LOCK_DURATION_MS = 30 * 60 * 1000;
 
 let loginRateLimit: Ratelimit | null = null;
@@ -46,7 +46,7 @@ function getLoginRateLimiter(): Ratelimit | null {
 	if (!loginRateLimit) {
 		loginRateLimit = new Ratelimit({
 			redis: Redis.fromEnv(),
-			limiter: Ratelimit.slidingWindow(5, "15 m"),
+			limiter: Ratelimit.slidingWindow(50, "15 m"),
 			analytics: true,
 			prefix: "login-rate-limit",
 		});

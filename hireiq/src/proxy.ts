@@ -96,7 +96,8 @@ export default withAuth((request) => {
   const isAuthPage = pathname === "/login" || pathname === "/signup";
 
   if (token?.role && isAuthPage) {
-    return NextResponse.redirect(new URL(getRoleHome(token.role), request.url));
+    const origin = request.nextUrl?.origin || `https://${request.headers.get("host")}`;
+    return NextResponse.redirect(new URL(getRoleHome(token.role), origin));
   }
 
   if (!protectedPath) {
@@ -104,14 +105,16 @@ export default withAuth((request) => {
   }
 
   if (!token) {
-    const loginUrl = new URL("/login", request.url);
+    const origin = request.nextUrl?.origin || `https://${request.headers.get("host")}`;
+    const loginUrl = new URL("/login", origin);
     loginUrl.searchParams.set("callbackUrl", pathname);
 
     return NextResponse.redirect(loginUrl);
   }
 
   if (token.role !== protectedPath.role) {
-    return NextResponse.redirect(new URL(getRoleHome(token.role), request.url));
+    const origin = request.nextUrl?.origin || `https://${request.headers.get("host")}`;
+    return NextResponse.redirect(new URL(getRoleHome(token.role), origin));
   }
 
   return NextResponse.next();
