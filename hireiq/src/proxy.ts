@@ -13,37 +13,45 @@ function validateCORS(request: NextRequest): NextResponse | null {
 
   const origin = request.headers.get("origin");
   const nextAuthUrl = process.env.NEXTAUTH_URL;
+  const allowedOriginsEnv = process.env.ALLOWED_ORIGINS || ""; // comma-separated list of allowed origins
   const isOptionsRequest = request.method === "OPTIONS";
 
-  if (!nextAuthUrl) {
-    logger.error({ origin }, "NEXTAUTH_URL is not set. Rejecting API request");
-    return NextResponse.json(
-      { error: "API endpoint not properly configured" },
-      { status: 500 }
-    );
+  // Build allowed origins set: include NEXTAUTH_URL origin plus any extra origins from ALLOWED_ORIGINS
+  const allowedOrigins = new Set<string>();
+  if (nextAuthUrl) {
+    try {
+      allowedOrigins.add(new URL(nextAuthUrl).origin);
+    } catch (e) {
+      logger.error({ nextAuthUrl }, "Invalid NEXTAUTH_URL");
+    }
   }
 
-  // Allow requests from same origin (NEXTAUTH_URL)
-  const allowedOrigin = new URL(nextAuthUrl).origin;
+  allowedOriginsEnv.split(",").map((s) => s.trim()).filter(Boolean).forEach((o) => allowedOrigins.add(o));
 
+  if (allowedOrigins.size === 0) {
+    logger.error({ origin }, "No allowed origins configured. Rejecting API request");
+    return NextResponse.json({ error: "API endpoint not properly configured" }, { status: 500 });
+  }
+
+  const allowedList = Array.from(allowedOrigins);
+
+  // For preflight, echo back the request origin when allowed, otherwise use the first configured origin
   if (isOptionsRequest) {
+    const allow = origin && allowedList.includes(origin) ? origin : allowedList[0];
     return new NextResponse(null, {
       status: 204,
       headers: {
-        "Access-Control-Allow-Origin": allowedOrigin,
-        "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Allow-Origin": allow,
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, Authorization",
         "Access-Control-Max-Age": "86400",
       },
     });
   }
 
-  if (origin && origin !== allowedOrigin) {
-    logger.warn({ origin, allowedOrigin }, "CORS violation: rejected request from unauthorized origin");
-    return NextResponse.json(
-      { error: "CORS policy violation: origin not allowed" },
-      { status: 403 }
-    );
+  if (origin && !allowedList.includes(origin)) {
+    logger.warn({ origin, allowedList }, "CORS violation: rejected request from unauthorized origin");
+    return NextResponse.json({ error: "CORS policy violation: origin not allowed" }, { status: 403 });
   }
 
   return null;
